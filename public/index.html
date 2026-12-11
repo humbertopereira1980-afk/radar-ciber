@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Radar Ciber · Ciberataques na Europa</title>
+<meta name="claude:search" content="Radar Ciber: observatório em tempo real de ciberataques na Europa, ao estilo de um centro de operações de segurança: mapa escuro com pontos luminosos e pulsos onde cada ataque acontece, alerta sonoro, números ao vivo, lista de casos, faixa de notícias, tendência de 14 dias, países e grupos mais ativos. Inclui fichas com conselhos de proteção e a quem recorrer em caso de ataque.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: centro de operações de segurança — calmo, preciso, sempre ligado.
+   IDEA: o ecrã de radar de uma sala de vigilância: a Europa à noite, onde cada ataque acende.
+   PICTURE: mapa escuro em ecrã inteiro com pontos que brilham, pulsos no local e painéis de vidro por cima.
+   COLOUR and TYPE: noite verde-negra #030f0a, esmeralda #00d48a como sinal de "vivo", carmim #ff2e63 para ataques; Sora 800 + Inter.
+   LAYOUT: barra fina; palco mapa com painel de números à esquerda e lista ao vivo à direita; faixa de notícias; três cartões de análise; denúncia; fontes. */
+:root{color-scheme:dark;--bg:#030f0a;--bg2:#06180f;--glass:rgba(10,38,26,.62);--line:rgba(120,255,200,.13);--line2:rgba(120,255,200,.24);
+--ink:#e8f6ef;--mute:#8fae9f;--em:#00d48a;--hot:#ff2e63;--r:16px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(24px,2.6vw,32px)}
+a{color:inherit}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+.glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:var(--r)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.04);cursor:pointer;font-weight:600;font-size:14px;white-space:nowrap;text-decoration:none;transition:background .2s,border-color .2s}
+.btn:hover{background:rgba(0,212,138,.12);border-color:var(--em)}
+.btn.on{background:var(--em);color:#02130b;border-color:var(--em)}
+.btn.solid{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn svg{width:18px;height:18px}
+
+/* barra */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px max(2.5vw,14px);background:rgba(3,15,10,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;font-size:17px;white-space:nowrap}
+.brand small{display:block;font:500 12px Inter;color:var(--mute)}
+.live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(0,212,138,.1);border:1px solid rgba(0,212,138,.3);font-size:13px;font-weight:600;color:var(--em);white-space:nowrap}
+.live.off{color:var(--mute);background:rgba(255,255,255,.04);border-color:var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pl 1.8s infinite}
+.live.off .dot{animation:none}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(0,212,138,.7)}70%{box-shadow:0 0 0 9px rgba(0,212,138,0)}100%{box-shadow:0 0 0 0 rgba(0,212,138,0)}}
+.clock{font-size:13px;color:var(--mute);white-space:nowrap}
+.sp{flex:1}
+
+/* palco */
+.stage{position:relative;display:grid;grid-template-columns:330px minmax(0,1fr) 360px;gap:16px;padding:16px max(2.5vw,14px);align-items:start;--mh:min(70vh,624px);
+background:radial-gradient(70% 60% at 50% 45%,rgba(0,212,138,.08),transparent 70%),var(--bg)}
+.mapwrap{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:radial-gradient(80% 70% at 50% 40%,#0a2a1c,#04140c 70%)}
+.mapwrap>svg{display:block;width:100%;height:calc(var(--mh) - 64px);min-height:392px}
+.land path{fill:rgba(140,255,205,.08);stroke:rgba(120,255,200,.35);stroke-width:.9;stroke-linejoin:round;transition:fill .6s}
+.land path.bgl{fill:rgba(255,255,255,.035);stroke:rgba(120,255,200,.1);stroke-width:.7}
+.cty path{fill:transparent;stroke:transparent;stroke-width:1.4;cursor:pointer;transition:stroke .2s}
+.cty path:hover{stroke:rgba(255,255,255,.55)}
+.cty path.sel{stroke:var(--em);stroke-width:2.4}
+.hubs path{fill:rgba(3,15,10,.85);stroke:#e8f6ef;stroke-width:2;cursor:pointer;transition:stroke .2s}
+.hubs path:hover{stroke:var(--em)}
+.hubs path.down{stroke:#22d3ee;animation:br 1.4s infinite}
+.hubs.off{display:none}
+.hublist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
+.hub{padding:14px 16px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;cursor:pointer;text-align:start;color:inherit;font:inherit}
+.hub:hover{border-color:var(--em)}
+.hub .ic{grid-row:span 3}
+.hub b{font:700 15px Sora}
+.hub span{font-size:13px;color:var(--mute)}
+.hub em{font-style:normal;font-size:12.5px;font-weight:600}
+.dots circle{stroke:rgba(255,255,255,.85);stroke-width:1;cursor:pointer}
+.dots circle.recent{animation:br 2.6s ease-in-out infinite}
+@keyframes br{50%{opacity:.45}}
+.lbl rect{fill:rgba(3,15,10,.88);stroke:var(--line2)}
+.lbl text{font:700 20px Sora,sans-serif;fill:#fff}
+.mapwrap.flash::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 80px rgba(255,46,99,.35);animation:fo 1.1s forwards;pointer-events:none}
+@keyframes fo{to{opacity:0}}
+.mapbar{position:absolute;inset-inline:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+.mapbar>*{pointer-events:auto}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:999px}
+.seg button{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--em);color:#02130b}
+.maptitle{padding:14px 18px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-height:64px;padding-inline-end:min(340px,40%)}
+.maptitle h1{font-size:clamp(20px,1.9vw,28px)}
+.maptitle p{margin:0;color:var(--mute);font-size:13px}
+.toasts{position:absolute;top:14px;inset-inline-end:14px;display:grid;gap:8px;width:min(320px,42%);pointer-events:none}
+.toast{padding:10px 12px 10px 14px;border-radius:12px;border-inline-start:4px solid var(--hot);font-size:13px;line-height:1.35;animation:ti .4s cubic-bezier(.2,.9,.3,1.3)}
+.toast b{display:block;font-size:13px;margin-bottom:2px}
+@keyframes ti{from{transform:translateX(30px);opacity:0}}
+
+/* painel esquerdo */
+.rail{display:flex;flex-direction:column;gap:12px;align-self:stretch}
+.rail>.box:last-child{flex:1}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);overflow:hidden}
+.kpi{background:var(--bg2);padding:10px 14px}
+.kpi b{display:block;font:800 clamp(22px,2vw,28px)/1.1 Sora;letter-spacing:-.02em}
+.kpi span{font-size:12.5px;color:var(--mute)}
+.kpi em{font-style:normal;font-size:12px;font-weight:600}
+.box{padding:12px 14px}
+.box h3{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.box h3 small{font:500 12px Inter;color:var(--mute)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:44px}
+.hours i{display:block;background:linear-gradient(var(--hot),rgba(255,46,99,.35));border-radius:2px 2px 0 0;min-height:2px}
+.hours i.z{background:rgba(255,255,255,.08)}
+.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:6px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
+.type{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center;min-height:32px;padding:0 7px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;text-align:start;font-size:12.5px}
+.type span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.type:hover{background:rgba(255,255,255,.04)}
+.type[aria-pressed=true]{border-color:var(--line2);background:rgba(0,212,138,.08)}
+.type i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.type b{font-weight:600;font-size:12px;color:var(--mute)}
+.clear{font-size:12.5px;color:var(--em);background:none;border:0;cursor:pointer;padding:0}
+
+/* lista ao vivo */
+.feedbox{display:flex;flex-direction:column;height:max(var(--mh),456px)}
+.feedhead{padding:16px 16px 10px;display:grid;gap:10px}
+.feedhead h2{font-size:20px;display:flex;align-items:center;justify-content:space-between}
+.feedhead h2 small{font:500 13px Inter;color:var(--mute)}
+.search{width:100%;min-height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:rgba(0,0,0,.25);font-size:16px}
+.feed{list-style:none;margin:0;padding:4px 10px 12px;overflow:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+.ev{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;padding:12px;border-radius:12px;cursor:pointer;transition:background .2s}
+.ev:hover{background:rgba(255,255,255,.045)}
+.ev.new{animation:ni 3s ease-out}
+@keyframes ni{0%{background:rgba(255,46,99,.28);transform:translateX(12px)}12%{transform:none}}
+.ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none}
+.ic svg{width:18px;height:18px}
+.ev h3{font:600 14.5px/1.35 Inter;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mute);margin-top:4px}
+.meta time,.meta span{white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid currentColor}
+.empty{padding:28px 12px;color:var(--mute);text-align:center}
+
+/* faixa de notícias */
+.ticker{display:flex;align-items:center;border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;height:48px}
+.ticker>b{flex:none;height:100%;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--hot);color:#fff;font:700 13px Sora;position:relative;z-index:1}
+.track{display:flex;gap:40px;white-space:nowrap;animation:tk 120s linear infinite;padding-inline-start:40px;font-size:14px}
+.track,.track>span{flex:none}
+.ticker:hover .track{animation-play-state:paused}
+.track>span i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
+@keyframes tk{to{transform:translateX(-50%)}}
+
+/* análise */
+.sect{padding:clamp(36px,5vw,72px) max(2.5vw,14px);max-width:1440px;margin:0 auto}
+.lead{color:var(--mute);max-width:64ch;margin:8px 0 24px}
+.cards{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+.card{padding:20px}
+.card h3{font-size:17px;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--mute);margin:0 0 16px}
+.trend{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:200px;padding-top:18px}
+.col{display:flex;flex-direction:column-reverse;height:100%;gap:1px;position:relative}
+.col i{display:block;border-radius:2px;flex:none}
+.col b{position:absolute;inset-inline:0;text-align:center;font-size:11px;font-weight:600;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;font-size:11px;color:var(--mute);text-align:center;margin-top:6px}
+.rank{display:grid;gap:12px}
+.rk{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:14px}
+.rk .no{color:var(--mute);font-size:12px;font-weight:600}
+.rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .bar{grid-column:2/4;height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.rk .bar i{display:block;height:100%;border-radius:99px}
+.rk .n{font-weight:600}
+
+/* denúncia */
+.report{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,56px);align-items:start}
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;color:var(--mute);font-size:15px}
+.steps li b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(0,212,138,.12);color:var(--em);font:700 14px Sora}
+.orgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.org{padding:18px;display:grid;gap:4px;align-content:start}
+.org b{font:700 15px Sora}
+.org span{font-size:13.5px;color:var(--mute)}
+.org a{color:var(--em);font-weight:600;font-size:14px;margin-top:6px}
+.note{font-size:13px;color:var(--mute)}
+
+/* fontes */
+.src{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.src li{padding:14px 16px;display:grid;gap:4px;font-size:13px}
+.src li b{font-size:14px;display:flex;align-items:center;gap:8px}
+.src li b i{width:8px;height:8px;border-radius:50%}
+footer{border-top:1px solid var(--line)}
+
+/* ficha lateral */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(520px,100%);background:var(--bg2);border-inline-start:1px solid var(--line2);z-index:41;transform:translateX(105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);overflow:auto;visibility:hidden}
+.open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none;visibility:visible}
+.dh{padding:24px;position:relative}
+.dh h2{font-size:24px;margin-top:12px;padding-inline-end:40px}
+.dx{position:absolute;top:14px;inset-inline-end:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(0,0,0,.25);cursor:pointer;font-size:18px}
+.db{padding:0 24px 28px;display:grid;gap:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden}
+.facts div{background:var(--bg);padding:10px 12px;font-size:13px;overflow-wrap:anywhere}
+.facts div span{display:block;color:var(--mute);font-size:12px}
+.bula{padding:16px 18px;border-radius:14px;background:rgba(0,212,138,.08);border:1px solid rgba(0,212,138,.25)}
+.bula b{color:var(--em);font-family:Sora}
+.bula ul{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:6px}
+.warn{padding:12px 14px;border-radius:12px;background:rgba(255,46,99,.1);border:1px solid rgba(255,46,99,.3);font-size:13.5px}
+
+@media(max-width:1180px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mapwrap{grid-column:1/-1;order:-1}.mapwrap>svg{min-height:0;height:auto;max-height:600px}.feedbox{height:auto;max-height:560px}.cards{grid-template-columns:1fr 1fr}.cards .card:first-child{grid-column:1/-1}}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.report{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.clock,.brand small{display:none}.maptitle{padding:14px 16px 0}.mapwrap{display:flex;flex-direction:column}.mapbar{position:static;padding:0 12px 12px}.toasts{width:min(280px,70%);top:auto;bottom:70px}.orgs{grid-template-columns:1fr}}
+@media(max-width:480px){.live span{display:none}.live{padding:9px}.top .btn span{display:none}.top .btn{padding:0 12px}.top{gap:8px}.trend,.days{gap:2px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#00d48a" stroke-opacity=".35"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#00d48a" stroke-opacity=".6"/><path d="M16 16 L27 9" stroke="#00d48a" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="19" r="2.6" fill="#ff2e63"/></svg>
+    <div>Radar Ciber<small>Ciberataques na Europa</small></div>
+  </div>
+  <div class="live off" id="live"><i class="dot"></i><span id="liveTxt">A ligar…</span></div>
+  <div class="sp"></div>
+  <span class="clock num" id="clock"></span>
+  <button class="btn" id="snd" aria-pressed="false" aria-label="Som dos alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sndw" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span id="sndTxt">Som</span></button>
+  <a class="btn solid" href="#ajuda" aria-label="Fui vítima: o que fazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span>Fui vítima</span></a>
+</header>
+
+<section class="stage">
+  <aside class="rail">
+    <div class="glass kpis" aria-live="polite">
+      <div class="kpi"><b class="num" id="k24">0</b><span>últimas 24 h</span></div>
+      <div class="kpi"><b class="num" id="k7">0</b><span>últimos 7 dias</span> <em id="kd"></em></div>
+      <div class="kpi"><b class="num" id="krw" style="color:var(--hot)">0</b><span>ransomware, 7 dias</span></div>
+      <div class="kpi"><b class="num" id="kc">0</b><span>países atingidos</span></div>
+    </div>
+    <div class="glass box">
+      <h3>Últimas 24 horas <small id="peak"></small></h3>
+      <div class="hours" id="hours"></div>
+      <div class="axis"><span>-24 h</span><span>-12 h</span><span>agora</span></div>
+    </div>
+    <div class="glass box">
+      <h3>Tipo de ataque <button class="clear" id="clear" hidden>Mostrar todos</button></h3>
+      <div class="types" id="types"></div>
+    </div>
+  </aside>
+
+  <div class="mapwrap" id="mapwrap">
+    <div class="maptitle">
+      <h1>Ciberataques na Europa, em tempo real</h1>
+      <p id="mapNote">Cada ponto é um caso. Clique num ponto para ver a ficha, ou num país para filtrar.</p>
+    </div>
+    <svg id="map" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa da Europa com os ataques">
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+      </defs>
+      <g class="land" id="gland"></g><g class="cty" id="gcty"></g>
+      <g class="hubs" id="ghubs"></g><g class="dots" id="gdots" filter="url(#glow)"></g><g id="gfx"></g>
+    </svg>
+
+    <div class="toasts" id="toasts" aria-live="polite"></div>
+    <div class="mapbar">
+      <div class="seg glass" id="period" role="group" aria-label="Período">
+        <button data-d="1">24 h</button><button data-d="7">7 dias</button><button data-d="30">30 dias</button><button data-d="9999">Tudo</button>
+      </div>
+      <button class="btn glass" id="test">Testar alerta</button>
+      <button class="btn glass on" id="hubBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 9-7 9-7-9z"/></svg>Centros de internet</button>
+      <button class="btn glass" id="unsel" hidden></button>
+    </div>
+  </div>
+
+  <aside class="glass feedbox">
+    <div class="feedhead">
+      <h2>Ao vivo <small class="num" id="count"></small></h2>
+      <input class="search" type="search" id="q" placeholder="Pesquisar empresa, grupo, tema…" aria-label="Pesquisar">
+    </div>
+    <ul class="feed" id="feed"></ul>
+  </aside>
+</section>
+
+<div class="ticker" aria-label="Últimos casos"><b><i class="dot" style="color:#fff"></i>Últimos</b><div class="track" id="track"></div></div>
+
+<section class="sect">
+  <h2>Análise</h2>
+  <p class="lead">Como evoluíram os ataques nas últimas duas semanas, onde se concentram e que grupos de ransomware estão mais ativos.</p>
+  <div class="cards">
+    <div class="glass card"><h3>Tendência, 14 dias</h3><p class="sub">Casos por dia, por tipo</p><div class="trend" id="trend"></div><div class="days" id="days"></div></div>
+    <div class="glass card"><h3>Países mais atingidos</h3><p class="sub">No período escolhido</p><div class="rank" id="byCountry"></div></div>
+    <div class="glass card"><h3>Grupos mais ativos</h3><p class="sub">Reivindicações de ransomware no período</p><div class="rank" id="byActor"></div></div>
+  </div>
+</section>
+
+<section class="sect" id="infra">
+  <h2>Infraestrutura da internet na Europa</h2>
+  <p class="lead">Os grandes pontos de troca de tráfego, polos de centros de dados e chegadas de cabos submarinos por onde passa grande parte da internet europeia. Aparecem no mapa como losangos; ficam a ciano quando há uma falha reportada nesse local ou país nas últimas 24 horas.</p>
+  <div class="hublist" id="hubs"></div>
+</section>
+
+<section class="sect" id="ajuda">
+  <div class="report">
+    <div>
+      <h2>Foi alvo de um ataque ou de uma burla?</h2>
+      <p class="lead" style="margin-bottom:0">Este site é apenas informativo e não recebe denúncias. Se for vítima, siga estes passos e contacte diretamente as entidades oficiais.</p>
+      <ol class="steps">
+        <li><b>1</b><span>Não pague nem responda ao atacante, e não apague as mensagens: são prova.</span></li>
+        <li><b>2</b><span>Mude as palavras-passe a partir de outro aparelho e ative a autenticação de dois fatores.</span></li>
+        <li><b>3</b><span>Se houve dinheiro envolvido, ligue já ao seu banco para bloquear cartões e transferências.</span></li>
+        <li><b>4</b><span>Apresente queixa às autoridades e, se for uma empresa, comunique o incidente.</span></li>
+      </ol>
+    </div>
+    <div class="orgs">
+      <div class="glass org"><b>Centro Nacional de Cibersegurança</b><span>Incidentes de cibersegurança em Portugal</span><a href="https://www.cncs.gov.pt" target="_blank" rel="noopener">cncs.gov.pt</a></div>
+      <div class="glass org"><b>Polícia Judiciária</b><span>Queixa por crime informático, burla ou extorsão</span><a href="https://www.policiajudiciaria.pt" target="_blank" rel="noopener">policiajudiciaria.pt</a></div>
+      <div class="glass org"><b>Comissão Nacional de Proteção de Dados</b><span>Fugas de dados pessoais (empresas: 72 horas)</span><a href="https://www.cnpd.pt" target="_blank" rel="noopener">cnpd.pt</a></div>
+      <div class="glass org"><b>Emergência</b><span>Perigo imediato para pessoas</span><strong style="font:800 22px Sora;color:var(--hot)">112</strong></div>
+    </div>
+  </div>
+</section>
+
+<footer class="sect">
+  <h2>Fontes</h2>
+  <ul class="src" id="src"></ul>
+  <p class="note" style="max-width:85ch">As reivindicações de ransomware são publicadas pelos próprios grupos criminosos e não estão confirmadas pelas vítimas. As notícias são filtradas por menções a países europeus. Este site descreve ataques e ensina a proteger-se, mas não publica dados roubados nem instruções de ataque.</p>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
+
+<script src="europe.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let all=[],P={},state={},fType=new Set(),fCountry=null,newIds=new Set(),period=7;
+
+const T={ransomware:['Ransomware','#ff2e63'],ia:['Ataque com IA','#4d8dff'],fuga:['Fuga de dados','#ff9f1c'],phishing:['Phishing e burla','#ff4fd8'],ddos:['DDoS','#ffd23f'],espionagem:['Espionagem','#b388ff'],vulnerabilidade:['Vulnerabilidade','#9fb3c8'],alerta:['Alerta oficial','#00d48a'],botnet:['Botnet','#d39a62'],falha:['Falha de internet','#22d3ee'],incidente:['Incidente','#5fd3bc']};
+const IC={falha:'<path d="M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 5.2-2.8M19 12.6a10 10 0 0 0-2.4-1.6M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M2 2l20 20"/>',hub:'<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',ransomware:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',ia:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',fuga:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3"/><path d="M18 16v6M15 19l3 3 3-3"/>',phishing:'<path d="M4 4h16v12H5.2L4 17.5z"/><path d="M8 9h8M8 12h5"/>',ddos:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',espionagem:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',vulnerabilidade:'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',alerta:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',botnet:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v5M12 12.5 6.5 17M12 12.5l5.5 4.5"/>',incidente:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'};
+const icon=(k,c)=>`<span class="ic" style="background:${c}22;color:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.incidente}</svg></span>`;
+const ADVICE={
+ransomware:['Mantenha cópias de segurança desligadas da rede (regra 3-2-1) e teste a recuperação.','Ative a autenticação de dois fatores na VPN, no email e no acesso remoto.','Se for vítima: isole as máquinas, não pague e contacte o CNCS e a PJ.'],
+ia:['Desconfie de pedidos urgentes por voz ou vídeo, mesmo de caras ou vozes conhecidas.','Confirme sempre por outro canal; combine uma palavra-código com a família e a equipa.','Não cole dados sensíveis em assistentes de IA desconhecidos.'],
+fuga:['Mude a palavra-passe do serviço afetado e de todos onde a usou.','Ative a autenticação de dois fatores.','Espere phishing com os seus dados: confirme qualquer contacto inesperado.','Empresas: notificar a CNPD em 72 horas (RGPD).'],
+phishing:['Não clique em links de SMS ou email que peçam pagamentos ou dados.','Entre no site oficial escrevendo o endereço à mão.','Reporte a mensagem e apague-a.'],
+ddos:['Use proteção anti-DDoS ou uma CDN à frente do site.','Tenha o contacto do seu fornecedor de internet para mitigação.'],
+espionagem:['Mantenha sistemas atualizados e registos de acesso guardados.','Reforce a proteção de contas de administração e de email.'],
+vulnerabilidade:['Aplique já a atualização do fabricante.','Se não puder, aplique a mitigação indicada e vigie os registos.'],
+alerta:['Leia o aviso oficial e verifique se usa os produtos indicados.','Atualize ou mitigue conforme as instruções.'],
+botnet:['Bloqueie o endereço na firewall.','Procure nos registos ligações a este endereço: indicam uma máquina infetada.'],
+falha:['Uma falha nem sempre é um ataque: pode ser avaria, corte de energia ou cabo danificado.','Confirme na página de estado do seu operador ou fornecedor de serviços.','Tenha uma ligação alternativa (dados móveis) e cópias locais do que é essencial.'],
+incidente:['Acompanhe a fonte original para mais detalhes.','Reveja as boas práticas: atualizações, cópias de segurança e dois fatores.']};
+
+// Capitais (lon, lat): ponto usado quando a fonte só indica o país
+const CAP={AL:[19.8,41.3],AD:[1.5,42.5],AT:[16.4,48.2],BY:[27.6,53.9],BE:[4.35,50.85],BA:[18.4,43.86],BG:[23.3,42.7],HR:[16,45.8],CY:[33.4,35.2],CZ:[14.4,50.1],DK:[12.6,55.7],EE:[24.75,59.44],FI:[24.94,60.17],FR:[2.35,48.86],DE:[13.4,52.52],GR:[23.7,37.98],HU:[19.04,47.5],IS:[-21.9,64.15],IE:[-6.26,53.35],IT:[12.5,41.9],XK:[21.17,42.67],LV:[24.1,56.95],LI:[9.52,47.14],LT:[25.28,54.69],LU:[6.13,49.61],MT:[14.5,35.9],MD:[28.86,47],MC:[7.42,43.74],ME:[19.26,42.44],NL:[4.9,52.37],MK:[21.43,42],NO:[10.75,59.91],PL:[21,52.23],PT:[-9.14,38.72],RO:[26.1,44.43],SM:[12.45,43.94],RS:[20.46,44.8],SK:[17.1,48.15],SI:[14.5,46.05],ES:[-3.7,40.42],SE:[18.07,59.33],CH:[7.45,46.95],UA:[30.52,50.45],GB:[-0.13,51.5],VA:[12.45,41.9],EU:[4.37,50.84]};
+// Cidades reconhecidas no texto das notícias (nome em inglês → lon, lat, nome em português)
+const CITY={London:[-0.13,51.5,'Londres'],Manchester:[-2.24,53.48],Birmingham:[-1.9,52.48],Edinburgh:[-3.19,55.95,'Edimburgo'],Glasgow:[-4.25,55.86],Cardiff:[-3.18,51.48],Belfast:[-5.93,54.6],Paris:[2.35,48.86],Lyon:[4.84,45.76],Marseille:[5.37,43.3,'Marselha'],Toulouse:[1.44,43.6],Berlin:[13.4,52.52,'Berlim'],Munich:[11.58,48.14,'Munique'],Hamburg:[10,53.55,'Hamburgo'],Frankfurt:[8.68,50.11],Cologne:[6.96,50.94,'Colónia'],Amsterdam:[4.9,52.37,'Amesterdão'],Rotterdam:[4.48,51.92,'Roterdão'],'The Hague':[4.3,52.08,'Haia'],Brussels:[4.35,50.85,'Bruxelas'],Antwerp:[4.4,51.22,'Antuérpia'],Madrid:[-3.7,40.42],Barcelona:[2.17,41.39],Valencia:[-0.38,39.47,'Valência'],Seville:[-5.98,37.39,'Sevilha'],Bilbao:[-2.93,43.26],Lisbon:[-9.14,38.72,'Lisboa'],Porto:[-8.61,41.15],Braga:[-8.42,41.55],Coimbra:[-8.43,40.2],Leiria:[-8.81,39.74],Faro:[-7.93,37.02],Rome:[12.5,41.9,'Roma'],Milan:[9.19,45.46,'Milão'],Naples:[14.27,40.85,'Nápoles'],Turin:[7.69,45.07,'Turim'],Vienna:[16.37,48.21,'Viena'],Zurich:[8.54,47.38,'Zurique'],Geneva:[6.14,46.2,'Genebra'],Warsaw:[21,52.23,'Varsóvia'],Krakow:[19.94,50.06,'Cracóvia'],Gdansk:[18.65,54.35],Prague:[14.42,50.08,'Praga'],Budapest:[19.04,47.5,'Budapeste'],Bucharest:[26.1,44.43,'Bucareste'],Sofia:[23.32,42.7,'Sófia'],Athens:[23.73,37.98,'Atenas'],Stockholm:[18.07,59.33,'Estocolmo'],Gothenburg:[11.97,57.7,'Gotemburgo'],Oslo:[10.75,59.91],Bergen:[5.32,60.39],Copenhagen:[12.57,55.68,'Copenhaga'],Helsinki:[24.94,60.17,'Helsínquia'],Dublin:[-6.26,53.35],Tallinn:[24.75,59.44,'Taline'],Riga:[24.1,56.95],Vilnius:[25.28,54.69,'Vílnius'],Kyiv:[30.52,50.45,'Kiev'],Kiev:[30.52,50.45],Lviv:[24.03,49.84],Kharkiv:[36.23,49.99,'Carcóvia'],Odesa:[30.72,46.48,'Odessa'],Minsk:[27.56,53.9],Belgrade:[20.46,44.8,'Belgrado'],Zagreb:[15.98,45.81],Ljubljana:[14.5,46.05,'Liubliana'],Bratislava:[17.1,48.15],Reykjavik:[-21.9,64.15,'Reiquiavique']};
+const CITY_RE=Object.keys(CITY).map(n=>[new RegExp('\\b'+n+'\\b'),n]);
+const E=EUROPE;
+function proj(lon,lat){const r=Math.PI/180,l=lon*r,p=lat*r,l0=E.lon0*r,p0=E.lat0*r;
+  const k=Math.sqrt(2/(1+Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l-l0)));
+  return[E.x0+E.k*k*Math.cos(p)*Math.sin(l-l0),E.y0-E.k*k*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l-l0))]}
+const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
+const name=c=>c==='EU'?'Europa (geral)':(P[c]||c);
+const locCache=new Map();
+function locate(e){if(locCache.has(e.id))return locCache.get(e.id);
+  const s=e.title+' '+e.summary;let L=null;
+  if(e.geo){const[x,y]=proj(e.geo[0],e.geo[1]);L={x,y,name:e.geo[2],city:true};locCache.set(e.id,L);return L}
+  for(const[re,n]of CITY_RE)if(re.test(s)){const c=CITY[n],[x,y]=proj(c[0],c[1]);L={x,y,name:c[2]||n,city:true};break}
+  if(!L){const cc=e.countries.find(c=>CAP[c])||'EU',c=CAP[cc],[x,y]=proj(c[0],c[1]),eu=cc==='EU';
+    const h=hash(e.id),a=(h%360)*Math.PI/180,r=6+(h>>>9)%20; // espalha os pontos do mesmo país
+    L={x:x+(eu?0:Math.cos(a)*r),y:y+(eu?0:Math.sin(a)*r),name:name(cc),city:false}}
+  locCache.set(e.id,L);return L}
+
+// mapa centrado na Europa: países com contorno
+{// extremos da Europa: Islândia, Cabo de São Vicente, Cabo Norte, leste da Ucrânia, Chipre, Creta
+ const pts=[[-24.5,65.5],[-16,66.6],[-10.5,52],[-9.5,37],[-5.6,36],[-1,60.8],[25.8,71.2],[31,70],[40.2,49.5],[38,47],[34.6,34.6],[24,34.8]].map(([a,b])=>proj(a,b));
+ const pad=18,x0=Math.min(...pts.map(p=>p[0]))-pad,y0=Math.min(...pts.map(p=>p[1]))-pad,x1=Math.max(...pts.map(p=>p[0]))+pad,y1=Math.max(...pts.map(p=>p[1]))+pad;
+ const vw=x1-x0,vh=y1-y0;$('map').setAttribute('viewBox',`${x0.toFixed(0)} ${y0.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`);$('map').style.aspectRatio=`${vw.toFixed(0)}/${vh.toFixed(0)}`;
+ $('gland').innerHTML=E.fundo.map(d=>`<path class="bgl" d="${d}"/>`).join('')+E.paises.map(p=>`<path data-c="${p.c}" d="${p.d}"/>`).join('')}
+$('gcty').innerHTML=E.paises.map(p=>`<path d="${p.d}" data-c="${p.c}"><title></title></path>`).join('');
+
+// filtros guardados
+try{const s=JSON.parse(localStorage.getItem('obs-filtros')||'{}');if(s.period)period=+s.period;(s.types||[]).forEach(t=>fType.add(t))}catch{}
+const remember=()=>{try{localStorage.setItem('obs-filtros',JSON.stringify({period,types:[...fType]}))}catch{}};
+function ago(d){const m=Math.round((Date.now()-new Date(d))/6e4);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<48)return`há ${h} h`;return new Date(d).toLocaleDateString('pt-PT',{day:'numeric',month:'short'})}
+const within=(e,days)=>Date.now()-new Date(e.date)<=days*864e5;
+function filtered(){const q=$('q').value.trim().toLowerCase();
+  return all.filter(e=>within(e,period)&&(!fType.size||fType.has(e.type))&&(!fCountry||e.countries.includes(fCountry))&&(!q||(e.title+' '+e.summary+' '+e.actor+' '+e.sector).toLowerCase().includes(q)))}
+
+// números com contagem animada
+const shown={};
+function count(id,v){const el=$(id),from=shown[id]??0;shown[id]=v;
+  if(from===v||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=v;return}
+  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(from+(v-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+function rank(rows,c){rows.sort((a,b)=>b[1]-a[1]);rows=rows.slice(0,8);const m=Math.max(1,...rows.map(r=>r[1]));
+  return rows.map(([nm,n],i)=>`<div class="rk"><span class="no">${i+1}</span><span class="nm">${esc(nm)}</span><span class="n num">${n}</span><div class="bar"><i style="width:${100*n/m}%;background:${c}"></i></div></div>`).join('')||'<p class="empty">Sem dados no período.</p>'}
+
+function render(){
+  const list=filtered();
+  // indicadores
+  const k7=all.filter(e=>within(e,7)),prev=all.filter(e=>within(e,14)&&!within(e,7)).length;
+  count('k24',all.filter(e=>within(e,1)).length);count('k7',k7.length);
+  count('krw',k7.filter(e=>e.type==='ransomware').length);
+  count('kc',new Set(k7.flatMap(e=>e.countries).filter(c=>c!=='EU')).size);
+  if(prev){const d=Math.round(100*(k7.length-prev)/prev);$('kd').textContent=(d>0?'+':'')+d+'% vs semana anterior';$('kd').style.color=d>0?'var(--hot)':'var(--em)'}else $('kd').textContent='';
+  // 24 horas
+  const hrs=Array(24).fill(0),now=Date.now();all.forEach(e=>{const h=Math.floor((now-new Date(e.date))/36e5);if(h>=0&&h<24)hrs[23-h]++});
+  const hm=Math.max(1,...hrs);$('hours').innerHTML=hrs.map(n=>`<i class="${n?'':'z'}" style="height:${n?Math.max(6,100*n/hm):3}%" title="${n} caso${n===1?'':'s'}"></i>`).join('');
+  $('peak').textContent=hrs.some(Boolean)?`máx. ${hm} por hora`:'sem casos';
+  // tipos
+  const tc={};all.filter(e=>within(e,period)).forEach(e=>tc[e.type]=(tc[e.type]||0)+1);
+  $('types').innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="type" data-t="${k}" aria-pressed="${fType.has(k)}"><i style="background:${c};color:${c}"></i><span>${l}</span><b class="num">${tc[k]||0}</b></button>`).join('');
+  $('clear').hidden=!fType.size;
+  document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===period));
+  // mapa
+  const base=all.filter(e=>within(e,period)&&(!fType.size||fType.has(e.type)));
+  const cnt={};base.filter(e=>e.type!=='falha').forEach(e=>e.countries.forEach(c=>cnt[c]=(cnt[c]||0)+1));
+  const max=Math.max(1,...Object.entries(cnt).filter(([c])=>c!=='EU').map(x=>x[1]));
+  for(const p of $('gcty').children){const c=p.dataset.c,n=cnt[c]||0;p.classList.toggle('sel',fCountry===c);p.firstChild.textContent=`${name(c)}: ${n} caso${n===1?'':'s'}`}
+  for(const p of $('gland').children){const c=p.dataset.c;if(!c)continue;const n=cnt[c]||0;
+    p.style.fill=n?`rgba(255,46,99,${(.2+.6*n/max).toFixed(2)})`:''}
+  $('gdots').innerHTML=list.slice(0,600).map(e=>{const L=locate(e),[,c]=T[e.type]||T.incidente;return`<circle class="${within(e,1)?'recent':''}" cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="${L.city?6:4.5}" fill="${c}" data-id="${esc(e.id)}"><title>${esc(e.title)}</title></circle>`}).join('');
+  renderHubs();
+  $('unsel').hidden=!fCountry;$('unsel').textContent=fCountry?`${name(fCountry)} ✕`:'';
+  $('mapNote').textContent=(cnt.EU?`Mais ${cnt.EU} casos dizem respeito à Europa em geral. `:'')+'Clique num ponto para ver a ficha, num losango para ver um centro de internet, ou num país para filtrar.';
+  // lista
+  $('count').textContent=`${list.length} casos`;
+  $('feed').innerHTML=list.length?list.slice(0,250).map(e=>{const[l,c]=T[e.type]||T.incidente;
+    return`<li class="ev${newIds.has(e.id)?' new':''}" data-id="${esc(e.id)}" tabindex="0">${icon(e.type,c)}<div><h3>${esc(e.title)}</h3>
+    <div class="meta"><span class="pill" style="color:${c}">${l}</span><span>${esc(e.countries.map(name).join(', '))}</span><time datetime="${esc(e.date)}">${ago(e.date)}</time>${e.confirmed?'':'<span>não confirmado</span>'}</div></div></li>`}).join('')
+    :`<li class="empty">${all.length?'Nenhum caso com estes filtros.':'A recolher os primeiros dados das fontes…'}</li>`;
+  newIds.clear();
+  // faixa de notícias
+  const tk=all.slice(0,20).map(e=>{const[,c]=T[e.type]||T.incidente;return`<span><i style="background:${c}"></i>${esc(e.title)} <span style="color:var(--mute)">· ${esc(e.countries.map(name).join(', '))}</span></span>`}).join('');
+  $('track').innerHTML=tk+tk;
+  // tendência 14 dias
+  const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d});
+  const by=days.map(d=>{const a=d.getTime(),b=a+864e5,o={};all.forEach(e=>{const t=new Date(e.date).getTime();if(t>=a&&t<b&&(!fType.size||fType.has(e.type)))o[e.type]=(o[e.type]||0)+1});return o});
+  const tmax=Math.max(1,...by.map(o=>Object.values(o).reduce((x,y)=>x+y,0)));
+  $('trend').innerHTML=by.map(o=>{const tot=Object.values(o).reduce((x,y)=>x+y,0);
+    return`<div class="col" title="${tot} casos">${Object.entries(o).map(([k,n])=>`<i style="height:${100*n/tmax}%;background:${(T[k]||T.incidente)[1]}"></i>`).join('')}${tot?`<b style="bottom:calc(${100*tot/tmax}% + 3px)">${tot}</b>`:''}</div>`}).join('');
+  $('days').innerHTML=days.map((d,i)=>`<span>${i%2?'':d.getDate()+'/'+(d.getMonth()+1)}</span>`).join('');
+  // rankings
+  const bc={};list.forEach(e=>e.countries.forEach(c=>bc[c]=(bc[c]||0)+1));
+  $('byCountry').innerHTML=rank(Object.entries(bc).map(([c,n])=>[name(c),n]),'var(--hot)');
+  const ba={};list.filter(e=>e.type==='ransomware'&&e.actor).forEach(e=>ba[e.actor]=(ba[e.actor]||0)+1);
+  $('byActor').innerHTML=rank(Object.entries(ba),'#ff9f1c');
+}
+
+// grandes centros de internet (pontos de troca de tráfego, centros de dados, cabos submarinos)
+const HUBS=[
+ ['Frankfurt','DE',8.68,50.11,'DE-CIX Frankfurt','Um dos maiores pontos de troca de tráfego do mundo e grande polo de centros de dados.'],
+ ['Amesterdão','NL',4.9,52.37,'AMS-IX e NL-ix','Um dos principais nós de dados da Europa, com centenas de redes ligadas.'],
+ ['Londres','GB',-0.13,51.5,'LINX','O maior mercado de centros de dados da Europa e ponto de troca de tráfego de referência.'],
+ ['Paris','FR',2.35,48.86,'France-IX','Grande polo de centros de dados e de troca de tráfego em França.'],
+ ['Dublin','IE',-6.26,53.35,'Centros de dados das grandes nuvens','Sede europeia de várias grandes tecnológicas, com enorme concentração de centros de dados.'],
+ ['Marselha','FR',5.37,43.3,'Cabos submarinos','Ponto de chegada de muitos cabos submarinos que ligam a Europa ao Mediterrâneo, África e Ásia.'],
+ ['Estocolmo','SE',18.07,59.33,'Netnod','Principal ponto de troca de tráfego dos países nórdicos.'],
+ ['Helsínquia','FI',24.94,60.17,'Cabo C-Lion1 e centros de dados','Ligação submarina direta à Alemanha pelo Báltico e polo de centros de dados nórdico.'],
+ ['Milão','IT',9.19,45.46,'MIX','Principal ponto de troca de tráfego de Itália.'],
+ ['Zurique','CH',8.54,47.38,'SwissIX','Polo suíço de centros de dados e troca de tráfego.'],
+ ['Viena','AT',16.37,48.21,'VIX','Ponte entre a Europa Ocidental e a de Leste.'],
+ ['Praga','CZ',14.42,50.08,'NIX.CZ','Principal ponto de troca de tráfego da Chéquia.'],
+ ['Varsóvia','PL',21,52.23,'Polo da Europa Central','Grande polo de centros de dados e de redes da Europa Central e de Leste.'],
+ ['Madrid','ES',-3.7,40.42,'ESPANIX','Principal ponto de troca de tráfego da Península Ibérica.'],
+ ['Lisboa','PT',-9.14,38.72,'GigaPIX','Ponto de troca de tráfego português.'],
+ ['Sines','PT',-8.87,37.96,'Cabos submarinos','Chegada de cabos submarinos como o EllaLink, que liga a Europa ao Brasil, e polo de centros de dados em crescimento.']];
+let showHubs=true;try{showHubs=localStorage.getItem('obs-hubs')!=='0'}catch{}
+function hubDown(h){return all.filter(e=>e.type==='falha'&&within(e,1)&&((e.geo&&e.geo[2]===h[0])||(!e.geo&&e.countries.includes(h[1]))))}
+function renderHubs(){
+  $('ghubs').classList.toggle('off',!showHubs);$('hubBtn').classList.toggle('on',showHubs);$('hubBtn').setAttribute('aria-pressed',showHubs);
+  $('ghubs').innerHTML=HUBS.map((h,i)=>{const[x,y]=proj(h[2],h[3]),d=hubDown(h).length,k=8;
+    return`<path data-hub="${i}" class="${d?'down':''}" d="M${x.toFixed(1)} ${(y-k).toFixed(1)}l${k} ${k}l${-k} ${k}l${-k} ${-k}z"><title>${esc(h[0])} · ${esc(h[4])}</title></path>`}).join('');
+  $('hubs').innerHTML=HUBS.map((h,i)=>{const d=hubDown(h).length;
+    return`<button class="glass hub" data-hub="${i}">${icon('hub',d?'#22d3ee':'#00d48a')}<b>${esc(h[0])}</b><span>${esc(h[4])}</span><em style="color:${d?'#22d3ee':'var(--em)'}">${d?`${d} falha${d===1?'':'s'} nas últimas 24 h`:'Sem falhas reportadas nas últimas 24 h'}</em></button>`}).join('')}
+function openHub(i){const h=HUBS[i];if(!h)return;lastFocus=document.activeElement;const ev=hubDown(h);
+  $('dh').style.background='linear-gradient(160deg,#00d48a33,transparent 70%)';
+  $('dh').innerHTML=`<button class="dx" data-close aria-label="Fechar">✕</button>${icon('hub','#00d48a')}<h2 id="dTitle">${esc(h[0])}</h2><div class="meta" style="margin-top:8px"><span class="pill" style="color:var(--em)">${esc(h[4])}</span><span>${esc(name(h[1]))}</span></div>`;
+  $('db').innerHTML=`<p style="margin:0">${esc(h[5])}</p>
+   <div class="${ev.length?'warn':'bula'}">${ev.length?`<b>${ev.length} falha${ev.length===1?'':'s'} nas últimas 24 horas</b>`:'<b>Sem falhas reportadas nas últimas 24 horas</b>'}</div>
+   ${ev.map(e=>`<button class="hub glass" data-id="${esc(e.id)}" style="grid-template-columns:1fr"><b style="font:600 14px Inter">${esc(e.title)}</b><span>${ago(e.date)} · ${esc(e.source)}</span></button>`).join('')}`;
+  document.body.classList.add('open');setTimeout(()=>$('drawer').querySelector('.dx').focus(),50)}
+$('hubBtn').addEventListener('click',()=>{showHubs=!showHubs;try{localStorage.setItem('obs-hubs',showHubs?'1':'0')}catch{};renderHubs()});
+$('hubs').addEventListener('click',e=>{const b=e.target.closest('[data-hub]');if(b)openHub(+b.dataset.hub)});
+
+// ficha lateral
+let lastFocus=null;
+function close(){if(!document.body.classList.contains('open'))return;document.body.classList.remove('open');lastFocus?.focus?.()}
+function open(id){const e=all.find(x=>x.id===id);if(!e)return;const[l,c]=T[e.type]||T.incidente,L=locate(e);lastFocus=document.activeElement;
+  $('dh').style.background=`linear-gradient(160deg,${c}33,transparent 70%)`;
+  $('dh').innerHTML=`<button class="dx" data-close aria-label="Fechar">✕</button>${icon(e.type,c)}<h2 id="dTitle">${esc(e.title)}</h2>
+    <div class="meta" style="margin-top:8px"><span class="pill" style="color:${c}">${l}</span><span>${esc(L.name)}</span><time>${esc(new Date(e.date).toLocaleString('pt-PT'))}</time></div>`;
+  const f=[['Fonte',e.source],['País',e.countries.map(name).join(', ')],e.sector&&['Setor',e.sector],e.actor&&['Autor',e.actor],e.ioc&&['Indicador',e.ioc]].filter(Boolean);
+  $('db').innerHTML=`<p style="margin:0">${esc(e.summary)||'Sem descrição na fonte.'}</p>
+    <div class="facts">${f.map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>
+    ${e.confirmed?'':'<div class="warn">Reivindicação publicada por um grupo criminoso. Não foi confirmada pela organização visada.</div>'}
+    <div class="bula"><b>Como se proteger</b><ul>${(ADVICE[e.type]||ADVICE.incidente).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn on" href="${esc(e.link)}" target="_blank" rel="noopener">Ver na fonte</a><button class="btn" data-close>Fechar</button></div>`;
+  document.body.classList.add('open');setTimeout(()=>$('drawer').querySelector('.dx').focus(),50)}
+
+// eventos de interface
+$('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;fType.has(t)?fType.delete(t):fType.add(t);remember();render()});
+$('clear').addEventListener('click',()=>{fType.clear();remember();render()});
+$('period').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;period=+b.dataset.d;remember();render()});
+$('q').addEventListener('input',render);
+$('unsel').addEventListener('click',()=>{fCountry=null;render()});
+$('map').addEventListener('click',e=>{const hb=e.target.closest('[data-hub]');if(hb)return openHub(+hb.dataset.hub);const d=e.target.closest('[data-id]');if(d)return open(d.dataset.id);const b=e.target.closest('[data-c]');if(!b)return;fCountry=fCountry===b.dataset.c?null:b.dataset.c;render()});
+$('feed').addEventListener('click',e=>{const li=e.target.closest('[data-id]');if(li)open(li.dataset.id)});
+$('feed').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('[data-id]');if(li)open(li.dataset.id)}});
+$('scrim').addEventListener('click',close);
+$('drawer').addEventListener('click',e=>{if(e.target.closest('[data-close]'))return close();const f=e.target.closest('[data-id]');if(f)open(f.dataset.id)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+// som (Web Audio, só depois de um clique)
+let actx=null,soundOn=false;
+try{soundOn=localStorage.getItem('obs-som')==='1'}catch{}
+function setSnd(){$('sndTxt').textContent=soundOn?'Som ligado':'Som';$('snd').setAttribute('aria-pressed',soundOn);$('snd').classList.toggle('on',soundOn);$('sndw').style.opacity=soundOn?1:.25}
+function ensureAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch{}}
+function beep(type){if(!soundOn||!actx||actx.state!=='running')return;
+  const notes=type==='ransomware'?[[880,0],[587,.16],[880,.32],[587,.48]]:type==='ia'?[[660,0],[990,.12],[1320,.24]]:type==='falha'?[[523,0],[392,.18],[262,.36]]:[[1046,0],[784,.14]];
+  const t0=actx.currentTime,g=actx.createGain();g.connect(actx.destination);g.gain.setValueAtTime(.0001,t0);
+  notes.forEach(([f,t])=>{const o=actx.createOscillator();o.type=type==='ransomware'?'square':'sine';o.frequency.value=f;o.connect(g);
+    g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(type==='ransomware'?.08:.18,t0+t+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+t+.14);
+    o.start(t0+t);o.stop(t0+t+.15)})}
+setSnd();
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('obs-som',soundOn?'1':'0')}catch{};setSnd();if(soundOn){ensureAudio();setTimeout(()=>beep('alerta'),80)}});
+document.addEventListener('pointerdown',()=>{if(soundOn)ensureAudio()},{once:true});
+
+// alerta visual no local
+const NS='http://www.w3.org/2000/svg';
+const svgEl=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
+const queue=[];let busy=false,unseen=0;const baseTitle=document.title;
+function alertFor(e,test){queue.push([e,test]);if(!busy)nextAlert()}
+function nextAlert(){const it=queue.shift();if(!it){busy=false;return}busy=true;const[e,test]=it;
+  const[l,c]=T[e.type]||T.incidente,L=locate(e),g=svgEl('g',{});
+  g.append(svgEl('circle',{cx:L.x,cy:L.y,r:34,fill:c,opacity:.55,filter:'url(#glow2)'}));
+  for(let i=0;i<3;i++){const ring=svgEl('circle',{cx:L.x,cy:L.y,r:6,fill:'none',stroke:c,'stroke-width':3});
+    ring.innerHTML=`<animate attributeName="r" from="6" to="110" dur="2s" begin="${i*.45}s" repeatCount="2" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="2s" begin="${i*.45}s" repeatCount="2" fill="freeze"/>`;g.append(ring)}
+  g.append(svgEl('circle',{cx:L.x,cy:L.y,r:9,fill:c,stroke:'#fff','stroke-width':2.5}));
+  const right=L.x>760,lbl=svgEl('g',{class:'lbl'}),rc=svgEl('rect',{rx:10}),tx=svgEl('text',{});tx.textContent=L.name;lbl.append(rc,tx);g.append(lbl);
+  $('gfx').append(g);
+  try{const b=tx.getBBox(),w=b.width+24,h=36,x=right?L.x-22-w:L.x+22,y=L.y-h/2-26;
+    rc.setAttribute('x',x);rc.setAttribute('y',y);rc.setAttribute('width',w);rc.setAttribute('height',h);tx.setAttribute('x',x+12);tx.setAttribute('y',y+25)}catch{}
+  setTimeout(()=>g.remove(),4400);
+  $('mapwrap').classList.remove('flash');void $('mapwrap').offsetWidth;$('mapwrap').classList.add('flash');
+  const t=document.createElement('div');t.className='toast glass';t.style.borderInlineStartColor=c;
+  const b=document.createElement('b');b.textContent=(test?'Teste · ':'')+l+' · '+L.name;const s=document.createElement('span');s.textContent=e.title;t.append(b,s);
+  $('toasts').prepend(t);while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>t.remove(),7000);
+  beep(e.type);
+  if(document.hidden&&!test){unseen++;document.title=`(${unseen}) ${baseTitle}`}
+  setTimeout(nextAlert,1500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){unseen=0;document.title=baseTitle}});
+$('test').addEventListener('click',()=>{ensureAudio();const pool=filtered().length?filtered():all;if(pool.length)alertFor(pool[Math.floor(Math.random()*pool.length)],true)});
+
+// fontes, estado e relógio
+function sources(){const S=Object.entries(state);
+  $('src').innerHTML=S.map(([k,v])=>`<li class="glass"><b><i style="background:${v.ok?'var(--em)':'var(--hot)'};box-shadow:0 0 8px ${v.ok?'var(--em)':'var(--hot)'}"></i>${esc(k)}</b><span class="note">${v.ok?'A funcionar':'Erro: '+esc(v.erro)} · ${ago(v.at)}</span></li>`).join('')||'<li class="glass">A ligar…</li>';
+  const ok=S.some(([,v])=>v.ok);$('live').classList.toggle('off',!ok);
+  const last=S.map(([,v])=>v.at).sort().pop();$('liveTxt').textContent=ok?`${STATIC?'Atualizado':'Em direto'} · ${last?ago(last):''}`:'Sem ligação'}
+function tickClock(){$('clock').textContent=new Date().toLocaleString('pt-PT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+tickClock();setInterval(tickClock,1000);
+
+// Dois modos: servidor próprio (tempo real por SSE) ou site estático (GitHub Pages, verifica data/feed.json a cada minuto)
+let STATIC=false;
+function novos(n){if(!n.length)return;n.forEach(e=>newIds.add(e.id));all=all.concat(n).sort((a,b)=>b.date.localeCompare(a.date));render();
+  n.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).forEach(e=>alertFor(e,false))}
+async function feed(){const r=await fetch('data/feed.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+async function load(){
+  try{if(location.hostname.endsWith('github.io'))throw 0;const q=await fetch('api/eventos');if(!q.ok||!(q.headers.get('content-type')||'').includes('json'))throw 0;const r=await q.json();all=r.eventos;P=r.paises;state=r.estado}
+  catch{try{const r=await feed();STATIC=true;all=r.eventos;P=r.paises;state=r.estado}catch{$('liveTxt').textContent='Dados indisponíveis';return}}
+  render();sources()}
+function poll(){setInterval(async()=>{try{const r=await feed(),ids=new Set(all.map(e=>e.id));state=r.estado;P=r.paises;
+    novos(r.eventos.filter(e=>!ids.has(e.id)));sources()}catch{$('live').classList.add('off');$('liveTxt').textContent='A religar…'}},60000)}
+function stream(){if(STATIC)return poll();const es=new EventSource('stream');
+  es.addEventListener('novos',m=>novos(JSON.parse(m.data)));
+  es.addEventListener('estado',m=>{state=JSON.parse(m.data);sources()});
+  es.onerror=()=>{$('live').classList.add('off');$('liveTxt').textContent='A religar…'}}
+load().then(stream);
+setInterval(()=>{sources();document.querySelectorAll('.ev time').forEach(t=>t.textContent=ago(t.getAttribute('datetime')))},30000);
+}
+</script>
+</body>
+</html>
