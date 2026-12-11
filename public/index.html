@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Radar Ciber · Ciberataques na Europa</title>
-<meta name="claude:search" content="Radar Ciber: observatório em tempo real de ciberataques na Europa, ao estilo de um centro de operações de segurança: mapa escuro com pontos luminosos e pulsos onde cada ataque acontece, alerta sonoro, números ao vivo, lista de casos, faixa de notícias, tendência de 14 dias, países e grupos mais ativos. Inclui fichas com conselhos de proteção e a quem recorrer em caso de ataque.">
+<title>Radar Ciber · Ciberataques no mundo em tempo real</title>
+<meta name="description" content="Radar Ciber: ciberataques e falhas de internet no mundo, num mapa em tempo real. Em português, inglês e francês.">
+<meta name="claude:search" content="Radar Ciber: observatório mundial em tempo real de ciberataques e falhas de internet, em português, inglês e francês. Mapa-múndi escuro com zoom por região, pontos luminosos por caso e alerta identificado no local (aproximação, pulso, etiqueta e som); números ao vivo, filtros por tipo, lista de casos, faixa de notícias, tendência de 14 dias, países e grupos mais ativos, grandes centros de internet do mundo e conselhos de proteção.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: centro de operações de segurança — calmo, preciso, sempre ligado.
-   IDEA: o ecrã de radar de uma sala de vigilância: a Europa à noite, onde cada ataque acende.
-   PICTURE: mapa escuro em ecrã inteiro com pontos que brilham, pulsos no local e painéis de vidro por cima.
-   COLOUR and TYPE: noite verde-negra #030f0a, esmeralda #00d48a como sinal de "vivo", carmim #ff2e63 para ataques; Sora 800 + Inter.
-   LAYOUT: barra fina; palco mapa com painel de números à esquerda e lista ao vivo à direita; faixa de notícias; três cartões de análise; denúncia; fontes. */
+   IDEA: a sala de vigilância vê o planeta inteiro; quando algo acontece, o radar aproxima-se do local e identifica-o.
+   PICTURE: mapa-múndi escuro e largo no centro, com pontos que brilham; faixa de números por cima e lista ao vivo ao lado.
+   COLOUR and TYPE: noite verde-negra #030f0a, esmeralda #00d48a como sinal de "vivo", carmim #ff2e63 para ataques, ciano #22d3ee para falhas; Sora 800 + Inter.
+   LAYOUT: barra fina com línguas; faixa de indicadores; mapa largo + lista; faixa de notícias; análise; infraestrutura; ajuda; fontes. */
 :root{color-scheme:dark;--bg:#030f0a;--bg2:#06180f;--glass:rgba(10,38,26,.62);--line:rgba(120,255,200,.13);--line2:rgba(120,255,200,.24);
---ink:#e8f6ef;--mute:#8fae9f;--em:#00d48a;--hot:#ff2e63;--r:16px}
+--ink:#e8f6ef;--mute:#8fae9f;--em:#00d48a;--hot:#ff2e63;--cy:#22d3ee;--r:16px}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:Sora,Inter,sans-serif;font-weight:800;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
 h2{font-size:clamp(24px,2.6vw,32px)}
 a{color:inherit}
-button,select,input,textarea{font:inherit;color:inherit}
+button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--em);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums}
 [hidden]{display:none!important}
@@ -30,87 +31,83 @@ button,select,input,textarea{font:inherit;color:inherit}
 .btn:hover{background:rgba(0,212,138,.12);border-color:var(--em)}
 .btn.on{background:var(--em);color:#02130b;border-color:var(--em)}
 .btn.solid{background:var(--hot);border-color:var(--hot);color:#fff}
-.btn svg{width:18px;height:18px}
+.btn svg{width:18px;height:18px;flex:none}
+.seg{display:inline-flex;padding:4px;gap:2px;border-radius:999px}
+.seg button{min-height:36px;padding:0 13px;border-radius:999px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--em);color:#02130b}
 
 /* barra */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:10px max(2.5vw,14px);background:rgba(3,15,10,.82);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px max(2.5vw,14px);background:rgba(3,15,10,.84);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;font-size:17px;white-space:nowrap}
 .brand small{display:block;font:500 12px Inter;color:var(--mute)}
 .live{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(0,212,138,.1);border:1px solid rgba(0,212,138,.3);font-size:13px;font-weight:600;color:var(--em);white-space:nowrap}
 .live.off{color:var(--mute);background:rgba(255,255,255,.04);border-color:var(--line)}
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pl 1.8s infinite}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:pl 1.8s infinite;flex:none}
 .live.off .dot{animation:none}
 @keyframes pl{0%{box-shadow:0 0 0 0 rgba(0,212,138,.7)}70%{box-shadow:0 0 0 9px rgba(0,212,138,0)}100%{box-shadow:0 0 0 0 rgba(0,212,138,0)}}
 .clock{font-size:13px;color:var(--mute);white-space:nowrap}
 .sp{flex:1}
+.lang{border:1px solid var(--line2);background:rgba(0,0,0,.2)}
+.lang button{min-height:34px;padding:0 11px;font-size:12.5px;letter-spacing:.04em}
 
-/* palco */
-.stage{position:relative;display:grid;grid-template-columns:330px minmax(0,1fr) 360px;gap:16px;padding:16px max(2.5vw,14px);align-items:start;--mh:min(70vh,624px);
-background:radial-gradient(70% 60% at 50% 45%,rgba(0,212,138,.08),transparent 70%),var(--bg)}
-.mapwrap{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:radial-gradient(80% 70% at 50% 40%,#0a2a1c,#04140c 70%)}
-.mapwrap>svg{display:block;width:100%;height:calc(var(--mh) - 64px);min-height:392px}
-.land path{fill:rgba(140,255,205,.08);stroke:rgba(120,255,200,.35);stroke-width:.9;stroke-linejoin:round;transition:fill .6s}
-.land path.bgl{fill:rgba(255,255,255,.035);stroke:rgba(120,255,200,.1);stroke-width:.7}
-.cty path{fill:transparent;stroke:transparent;stroke-width:1.4;cursor:pointer;transition:stroke .2s}
-.cty path:hover{stroke:rgba(255,255,255,.55)}
-.cty path.sel{stroke:var(--em);stroke-width:2.4}
-.hubs path{fill:rgba(3,15,10,.85);stroke:#e8f6ef;stroke-width:2;cursor:pointer;transition:stroke .2s}
-.hubs path:hover{stroke:var(--em)}
-.hubs path.down{stroke:#22d3ee;animation:br 1.4s infinite}
-.hubs.off{display:none}
-.hublist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:20px}
-.hub{padding:14px 16px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;cursor:pointer;text-align:start;color:inherit;font:inherit}
-.hub:hover{border-color:var(--em)}
-.hub .ic{grid-row:span 3}
-.hub b{font:700 15px Sora}
-.hub span{font-size:13px;color:var(--mute)}
-.hub em{font-style:normal;font-size:12.5px;font-weight:600}
-.dots circle{stroke:rgba(255,255,255,.85);stroke-width:1;cursor:pointer}
-.dots circle.recent{animation:br 2.6s ease-in-out infinite}
-@keyframes br{50%{opacity:.45}}
-.lbl rect{fill:rgba(3,15,10,.88);stroke:var(--line2)}
-.lbl text{font:700 20px Sora,sans-serif;fill:#fff}
-.mapwrap.flash::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 80px rgba(255,46,99,.35);animation:fo 1.1s forwards;pointer-events:none}
-@keyframes fo{to{opacity:0}}
-.mapbar{position:absolute;inset-inline:14px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
-.mapbar>*{pointer-events:auto}
-.seg{display:inline-flex;padding:4px;gap:2px;border-radius:999px}
-.seg button{min-height:36px;padding:0 14px;border-radius:999px;border:0;background:none;cursor:pointer;font-size:13px;font-weight:600;color:var(--mute)}
-.seg button[aria-pressed=true]{background:var(--em);color:#02130b}
-.maptitle{padding:14px 18px 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;min-height:64px;padding-inline-end:min(340px,40%)}
-.maptitle h1{font-size:clamp(20px,1.9vw,28px)}
-.maptitle p{margin:0;color:var(--mute);font-size:13px}
-.toasts{position:absolute;top:14px;inset-inline-end:14px;display:grid;gap:8px;width:min(320px,42%);pointer-events:none}
-.toast{padding:10px 12px 10px 14px;border-radius:12px;border-inline-start:4px solid var(--hot);font-size:13px;line-height:1.35;animation:ti .4s cubic-bezier(.2,.9,.3,1.3)}
-.toast b{display:block;font-size:13px;margin-bottom:2px}
-@keyframes ti{from{transform:translateX(30px);opacity:0}}
-
-/* painel esquerdo */
-.rail{display:flex;flex-direction:column;gap:12px;align-self:stretch}
-.rail>.box:last-child{flex:1}
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);overflow:hidden}
-.kpi{background:var(--bg2);padding:10px 14px}
-.kpi b{display:block;font:800 clamp(22px,2vw,28px)/1.1 Sora;letter-spacing:-.02em}
+/* faixa de indicadores */
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(240px,1.6fr);gap:1px;margin:16px max(2.5vw,14px) 0;background:var(--line);overflow:hidden}
+.kpi{background:var(--bg2);padding:12px 16px}
+.kpi b{display:block;font:800 clamp(24px,2.2vw,32px)/1.1 Sora;letter-spacing:-.02em}
 .kpi span{font-size:12.5px;color:var(--mute)}
-.kpi em{font-style:normal;font-size:12px;font-weight:600}
-.box{padding:12px 14px}
-.box h3{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.box h3 small{font:500 12px Inter;color:var(--mute)}
-.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:44px}
+.kpi em{display:block;font-style:normal;font-size:12px;font-weight:600}
+.hbox{background:var(--bg2);padding:10px 16px}
+.hbox h3{font-size:13px;display:flex;justify-content:space-between;gap:8px;margin-bottom:6px}
+.hbox h3 small{font:500 12px Inter;color:var(--mute)}
+.hours{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;align-items:end;height:40px}
 .hours i{display:block;background:linear-gradient(var(--hot),rgba(255,46,99,.35));border-radius:2px 2px 0 0;min-height:2px}
 .hours i.z{background:rgba(255,255,255,.08)}
-.axis{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-top:6px}
-.types{display:grid;grid-template-columns:1fr 1fr;gap:2px 4px}
-.type{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:7px;align-items:center;min-height:32px;padding:0 7px;border-radius:9px;border:1px solid transparent;background:none;cursor:pointer;text-align:start;font-size:12.5px}
-.type span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.type:hover{background:rgba(255,255,255,.04)}
-.type[aria-pressed=true]{border-color:var(--line2);background:rgba(0,212,138,.08)}
-.type i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px}
+
+/* palco */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;padding:16px max(2.5vw,14px);align-items:stretch;--mh:min(66vh,600px);
+background:radial-gradient(70% 60% at 40% 45%,rgba(0,212,138,.07),transparent 70%),var(--bg)}
+.mapwrap{position:relative;display:flex;flex-direction:column;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:radial-gradient(80% 70% at 50% 40%,#0a2a1c,#04140c 72%)}
+.maphead{padding:14px 18px 8px;display:grid;gap:8px;padding-inline-end:min(340px,38%)}
+.maphead h1{font-size:clamp(20px,1.9vw,27px)}
+.maphead p{margin:0;color:var(--mute);font-size:13px}
+.types{display:flex;flex-wrap:wrap;gap:6px;padding:0 18px 8px}
+.type{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.2);cursor:pointer;font-size:12.5px;white-space:nowrap}
+.type:hover{border-color:var(--line2)}
+.type[aria-pressed=true]{border-color:currentColor;background:rgba(255,255,255,.06)}
+.type i{width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor}
 .type b{font-weight:600;font-size:12px;color:var(--mute)}
-.clear{font-size:12.5px;color:var(--em);background:none;border:0;cursor:pointer;padding:0}
+.type.clear{color:var(--em);border-color:transparent;background:none}
+#map{display:block;width:100%;height:auto;aspect-ratio:2.2/1;max-height:var(--mh);min-height:300px;cursor:grab;touch-action:none;user-select:none}
+#map.drag{cursor:grabbing}
+.land path{fill:rgba(140,255,205,.075);stroke:rgba(120,255,200,.32);stroke-width:.7;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .6s}
+.land path:hover{stroke:rgba(255,255,255,.6)}
+.land path.sel{stroke:var(--em);stroke-width:2}
+.hubs path{fill:rgba(3,15,10,.85);stroke:#e8f6ef;stroke-width:1.6;vector-effect:non-scaling-stroke;cursor:pointer}
+.hubs path:hover{stroke:var(--em)}
+.hubs path.down{stroke:var(--cy);animation:br 1.4s infinite}
+.hubs.off{display:none}
+.dots circle{stroke:rgba(255,255,255,.85);stroke-width:.8;vector-effect:non-scaling-stroke;cursor:pointer}
+.dots circle.recent{animation:br 2.6s ease-in-out infinite}
+@keyframes br{50%{opacity:.45}}
+.lbl rect{fill:rgba(3,15,10,.92);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.lbl text{font-family:Sora,sans-serif;font-weight:700;fill:#fff}
+.lbl text.s{font-family:Inter,sans-serif;font-weight:500;fill:#cfe7dc}
+.mapwrap.flash::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--hot),inset 0 0 80px rgba(255,46,99,.35);animation:fo 1.1s forwards;pointer-events:none}
+@keyframes fo{to{opacity:0}}
+.zoom{position:absolute;inset-inline-end:14px;top:50%;transform:translateY(-50%);display:grid;gap:6px}
+.zoom button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:rgba(3,15,10,.75);cursor:pointer;font:700 18px Inter;display:grid;place-items:center}
+.zoom button:hover{border-color:var(--em)}
+.zoom svg{width:18px;height:18px}
+.mapbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px 14px;border-top:1px solid var(--line);background:rgba(3,15,10,.35)}
+.toasts{position:absolute;top:14px;inset-inline-end:14px;display:grid;gap:8px;width:min(330px,40%);z-index:2}
+.toast{padding:10px 12px 10px 14px;border-radius:12px;border-inline-start:4px solid var(--hot);font-size:13px;line-height:1.35;animation:ti .4s cubic-bezier(.2,.9,.3,1.3);cursor:pointer;text-align:start;width:100%;color:inherit}
+.toast b{display:block;font-size:13px;margin-bottom:2px}
+.toast small{display:block;color:var(--mute);margin-top:3px}
+@keyframes ti{from{transform:translateX(30px);opacity:0}}
 
 /* lista ao vivo */
-.feedbox{display:flex;flex-direction:column;height:max(var(--mh),456px)}
+.feedbox{display:flex;flex-direction:column;max-height:calc(var(--mh) + 190px)}
 .feedhead{padding:16px 16px 10px;display:grid;gap:10px}
 .feedhead h2{font-size:20px;display:flex;align-items:center;justify-content:space-between}
 .feedhead h2 small{font:500 13px Inter;color:var(--mute)}
@@ -131,15 +128,15 @@ background:radial-gradient(70% 60% at 50% 45%,rgba(0,212,138,.08),transparent 70
 /* faixa de notícias */
 .ticker{display:flex;align-items:center;border-block:1px solid var(--line);background:var(--bg2);overflow:hidden;height:48px}
 .ticker>b{flex:none;height:100%;display:flex;align-items:center;gap:8px;padding:0 16px;background:var(--hot);color:#fff;font:700 13px Sora;position:relative;z-index:1}
-.track{display:flex;gap:40px;white-space:nowrap;animation:tk 120s linear infinite;padding-inline-start:40px;font-size:14px}
+.track{display:flex;gap:40px;white-space:nowrap;animation:tk 140s linear infinite;padding-inline-start:40px;font-size:14px}
 .track,.track>span{flex:none}
 .ticker:hover .track{animation-play-state:paused}
 .track>span i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-inline-end:8px;vertical-align:middle}
 @keyframes tk{to{transform:translateX(-50%)}}
 
-/* análise */
+/* secções */
 .sect{padding:clamp(36px,5vw,72px) max(2.5vw,14px);max-width:1440px;margin:0 auto}
-.lead{color:var(--mute);max-width:64ch;margin:8px 0 24px}
+.lead{color:var(--mute);max-width:66ch;margin:8px 0 24px}
 .cards{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
 .card{padding:20px}
 .card h3{font-size:17px;margin-bottom:4px}
@@ -156,8 +153,13 @@ background:radial-gradient(70% 60% at 50% 45%,rgba(0,212,138,.08),transparent 70
 .rk .bar{grid-column:2/4;height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
 .rk .bar i{display:block;height:100%;border-radius:99px}
 .rk .n{font-weight:600}
-
-/* denúncia */
+.hublist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:20px}
+.hub{padding:14px 16px;display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;cursor:pointer;text-align:start;color:inherit;font:inherit}
+.hub:hover{border-color:var(--em)}
+.hub .ic{grid-row:span 3}
+.hub b{font:700 15px Sora}
+.hub span{font-size:13px;color:var(--mute)}
+.hub em{font-style:normal;font-size:12.5px;font-weight:600}
 .report{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(20px,4vw,56px);align-items:start}
 .steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:12px}
 .steps li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;color:var(--mute);font-size:15px}
@@ -166,10 +168,9 @@ background:radial-gradient(70% 60% at 50% 45%,rgba(0,212,138,.08),transparent 70
 .org{padding:18px;display:grid;gap:4px;align-content:start}
 .org b{font:700 15px Sora}
 .org span{font-size:13.5px;color:var(--mute)}
-.org a{color:var(--em);font-weight:600;font-size:14px;margin-top:6px}
+.org a{color:var(--em);font-weight:600;font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+.org strong{font:800 22px Sora;color:var(--hot)}
 .note{font-size:13px;color:var(--mute)}
-
-/* fontes */
 .src{list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .src li{padding:14px 16px;display:grid;gap:4px;font-size:13px}
 .src li b{font-size:14px;display:flex;align-items:center;gap:8px}
@@ -191,10 +192,11 @@ footer{border-top:1px solid var(--line)}
 .bula b{color:var(--em);font-family:Sora}
 .bula ul{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:6px}
 .warn{padding:12px 14px;border-radius:12px;background:rgba(255,46,99,.1);border:1px solid rgba(255,46,99,.3);font-size:13.5px}
+.orig{font-size:12.5px;color:var(--mute);font-style:italic}
 
-@media(max-width:1180px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mapwrap{grid-column:1/-1;order:-1}.mapwrap>svg{min-height:0;height:auto;max-height:600px}.feedbox{height:auto;max-height:560px}.cards{grid-template-columns:1fr 1fr}.cards .card:first-child{grid-column:1/-1}}
-@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.report{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.clock,.brand small{display:none}.maptitle{padding:14px 16px 0}.mapwrap{display:flex;flex-direction:column}.mapbar{position:static;padding:0 12px 12px}.toasts{width:min(280px,70%);top:auto;bottom:70px}.orgs{grid-template-columns:1fr}}
-@media(max-width:480px){.live span{display:none}.live{padding:9px}.top .btn span{display:none}.top .btn{padding:0 12px}.top{gap:8px}.trend,.days{gap:2px}}
+@media(max-width:1180px){.stage{grid-template-columns:minmax(0,1fr)}.feedbox{max-height:560px}.strip{grid-template-columns:repeat(4,minmax(0,1fr))}.hbox{grid-column:1/-1}.cards{grid-template-columns:1fr 1fr}.cards .card:first-child{grid-column:1/-1}.maphead{padding-inline-end:18px}.toasts{top:auto;bottom:70px}}
+@media(max-width:760px){.strip{grid-template-columns:1fr 1fr}.report{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.clock,.brand small{display:none}.orgs{grid-template-columns:1fr}#map{height:auto;aspect-ratio:2/1.1;min-height:0}.zoom{top:auto;bottom:10px;transform:none;grid-auto-flow:column}.toasts{width:min(300px,80%);bottom:auto;top:10px}}
+@media(max-width:560px){.live span{display:none}.live{padding:9px}.top .btn span{display:none}.top .btn{padding:0 12px}.top{gap:8px;flex-wrap:wrap}.lang{order:9}.trend,.days{gap:2px}}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -202,367 +204,522 @@ footer{border-top:1px solid var(--line)}
 <header class="top">
   <div class="brand">
     <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="#00d48a" stroke-opacity=".35"/><circle cx="16" cy="16" r="8.5" fill="none" stroke="#00d48a" stroke-opacity=".6"/><path d="M16 16 L27 9" stroke="#00d48a" stroke-width="2" stroke-linecap="round"/><circle cx="21" cy="19" r="2.6" fill="#ff2e63"/></svg>
-    <div>Radar Ciber<small>Ciberataques na Europa</small></div>
+    <div>Radar Ciber<small data-t="sub"></small></div>
   </div>
-  <div class="live off" id="live"><i class="dot"></i><span id="liveTxt">A ligar…</span></div>
+  <div class="live off" id="live"><i class="dot"></i><span id="liveTxt"></span></div>
   <div class="sp"></div>
   <span class="clock num" id="clock"></span>
-  <button class="btn" id="snd" aria-pressed="false" aria-label="Som dos alertas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sndw" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span id="sndTxt">Som</span></button>
-  <a class="btn solid" href="#ajuda" aria-label="Fui vítima: o que fazer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span>Fui vítima</span></a>
+  <div class="seg lang" id="lang" role="group" aria-label="Língua · Language · Langue">
+    <button data-l="pt" lang="pt">PT</button><button data-l="en" lang="en">EN</button><button data-l="fr" lang="fr">FR</button>
+  </div>
+  <button class="btn" id="snd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="sndw" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg><span id="sndTxt"></span></button>
+  <a class="btn solid" href="#ajuda" id="victim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg><span data-t="victim"></span></a>
 </header>
 
-<section class="stage">
-  <aside class="rail">
-    <div class="glass kpis" aria-live="polite">
-      <div class="kpi"><b class="num" id="k24">0</b><span>últimas 24 h</span></div>
-      <div class="kpi"><b class="num" id="k7">0</b><span>últimos 7 dias</span> <em id="kd"></em></div>
-      <div class="kpi"><b class="num" id="krw" style="color:var(--hot)">0</b><span>ransomware, 7 dias</span></div>
-      <div class="kpi"><b class="num" id="kc">0</b><span>países atingidos</span></div>
-    </div>
-    <div class="glass box">
-      <h3>Últimas 24 horas <small id="peak"></small></h3>
-      <div class="hours" id="hours"></div>
-      <div class="axis"><span>-24 h</span><span>-12 h</span><span>agora</span></div>
-    </div>
-    <div class="glass box">
-      <h3>Tipo de ataque <button class="clear" id="clear" hidden>Mostrar todos</button></h3>
-      <div class="types" id="types"></div>
-    </div>
-  </aside>
+<div class="glass strip" aria-live="polite">
+  <div class="kpi"><b class="num" id="k24">0</b><span data-t="k24"></span></div>
+  <div class="kpi"><b class="num" id="k7">0</b><span data-t="k7"></span><em id="kd"></em></div>
+  <div class="kpi"><b class="num" id="krw" style="color:var(--hot)">0</b><span data-t="krw"></span></div>
+  <div class="kpi"><b class="num" id="kc">0</b><span data-t="kc"></span></div>
+  <div class="hbox"><h3><span data-t="h24"></span><small id="peak"></small></h3><div class="hours" id="hours"></div><div class="axis"><span>-24 h</span><span>-12 h</span><span data-t="now"></span></div></div>
+</div>
 
+<section class="stage">
   <div class="mapwrap" id="mapwrap">
-    <div class="maptitle">
-      <h1>Ciberataques na Europa, em tempo real</h1>
-      <p id="mapNote">Cada ponto é um caso. Clique num ponto para ver a ficha, ou num país para filtrar.</p>
+    <div class="maphead">
+      <h1 data-t="h1"></h1>
+      <p id="mapNote"></p>
     </div>
-    <svg id="map" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Mapa da Europa com os ataques">
+    <div class="types" id="types"></div>
+    <svg id="map" preserveAspectRatio="xMidYMid meet" role="img">
       <defs>
-        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-        <filter id="glow2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <filter id="glow2" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="4"/></filter>
       </defs>
-      <g class="land" id="gland"></g><g class="cty" id="gcty"></g>
+      <g class="land" id="gland"></g>
       <g class="hubs" id="ghubs"></g><g class="dots" id="gdots" filter="url(#glow)"></g><g id="gfx"></g>
     </svg>
-
+    <div class="zoom">
+      <button id="zin" data-ta="zoomIn">+</button><button id="zout" data-ta="zoomOut">−</button>
+      <button id="zhome" data-ta="zoomHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+    </div>
     <div class="toasts" id="toasts" aria-live="polite"></div>
     <div class="mapbar">
-      <div class="seg glass" id="period" role="group" aria-label="Período">
-        <button data-d="1">24 h</button><button data-d="7">7 dias</button><button data-d="30">30 dias</button><button data-d="9999">Tudo</button>
+      <div class="seg glass" id="region" role="group"></div>
+      <div class="seg glass" id="period" role="group">
+        <button data-d="1">24 h</button><button data-d="7" data-t="p7"></button><button data-d="30" data-t="p30"></button><button data-d="9999" data-t="pall"></button>
       </div>
-      <button class="btn glass" id="test">Testar alerta</button>
-      <button class="btn glass on" id="hubBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 9-7 9-7-9z"/></svg>Centros de internet</button>
+      <button class="btn glass on" id="follow" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span data-t="follow"></span></button>
+      <button class="btn glass on" id="hubBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 9-7 9-7-9z"/></svg><span data-t="hubsBtn"></span></button>
+      <button class="btn glass" id="test" data-t="test"></button>
       <button class="btn glass" id="unsel" hidden></button>
     </div>
   </div>
 
   <aside class="glass feedbox">
     <div class="feedhead">
-      <h2>Ao vivo <small class="num" id="count"></small></h2>
-      <input class="search" type="search" id="q" placeholder="Pesquisar empresa, grupo, tema…" aria-label="Pesquisar">
+      <h2><span data-t="liveH"></span> <small class="num" id="count"></small></h2>
+      <input class="search" type="search" id="q">
     </div>
     <ul class="feed" id="feed"></ul>
   </aside>
 </section>
 
-<div class="ticker" aria-label="Últimos casos"><b><i class="dot" style="color:#fff"></i>Últimos</b><div class="track" id="track"></div></div>
+<div class="ticker"><b><i class="dot" style="color:#fff"></i><span data-t="latest"></span></b><div class="track" id="track"></div></div>
 
 <section class="sect">
-  <h2>Análise</h2>
-  <p class="lead">Como evoluíram os ataques nas últimas duas semanas, onde se concentram e que grupos de ransomware estão mais ativos.</p>
+  <h2 data-t="analysis"></h2>
+  <p class="lead" data-t="analysisLead"></p>
   <div class="cards">
-    <div class="glass card"><h3>Tendência, 14 dias</h3><p class="sub">Casos por dia, por tipo</p><div class="trend" id="trend"></div><div class="days" id="days"></div></div>
-    <div class="glass card"><h3>Países mais atingidos</h3><p class="sub">No período escolhido</p><div class="rank" id="byCountry"></div></div>
-    <div class="glass card"><h3>Grupos mais ativos</h3><p class="sub">Reivindicações de ransomware no período</p><div class="rank" id="byActor"></div></div>
+    <div class="glass card"><h3 data-t="trend"></h3><p class="sub" data-t="trendSub"></p><div class="trend" id="trend"></div><div class="days" id="days"></div></div>
+    <div class="glass card"><h3 data-t="byCountry"></h3><p class="sub" data-t="byCountrySub"></p><div class="rank" id="byCountry"></div></div>
+    <div class="glass card"><h3 data-t="byActor"></h3><p class="sub" data-t="byActorSub"></p><div class="rank" id="byActor"></div></div>
   </div>
 </section>
 
 <section class="sect" id="infra">
-  <h2>Infraestrutura da internet na Europa</h2>
-  <p class="lead">Os grandes pontos de troca de tráfego, polos de centros de dados e chegadas de cabos submarinos por onde passa grande parte da internet europeia. Aparecem no mapa como losangos; ficam a ciano quando há uma falha reportada nesse local ou país nas últimas 24 horas.</p>
+  <h2 data-t="infraH"></h2>
+  <p class="lead" data-t="infraLead"></p>
   <div class="hublist" id="hubs"></div>
 </section>
 
 <section class="sect" id="ajuda">
   <div class="report">
     <div>
-      <h2>Foi alvo de um ataque ou de uma burla?</h2>
-      <p class="lead" style="margin-bottom:0">Este site é apenas informativo e não recebe denúncias. Se for vítima, siga estes passos e contacte diretamente as entidades oficiais.</p>
-      <ol class="steps">
-        <li><b>1</b><span>Não pague nem responda ao atacante, e não apague as mensagens: são prova.</span></li>
-        <li><b>2</b><span>Mude as palavras-passe a partir de outro aparelho e ative a autenticação de dois fatores.</span></li>
-        <li><b>3</b><span>Se houve dinheiro envolvido, ligue já ao seu banco para bloquear cartões e transferências.</span></li>
-        <li><b>4</b><span>Apresente queixa às autoridades e, se for uma empresa, comunique o incidente.</span></li>
-      </ol>
+      <h2 data-t="helpH"></h2>
+      <p class="lead" style="margin-bottom:0" data-t="helpLead"></p>
+      <ol class="steps" id="steps"></ol>
     </div>
-    <div class="orgs">
-      <div class="glass org"><b>Centro Nacional de Cibersegurança</b><span>Incidentes de cibersegurança em Portugal</span><a href="https://www.cncs.gov.pt" target="_blank" rel="noopener">cncs.gov.pt</a></div>
-      <div class="glass org"><b>Polícia Judiciária</b><span>Queixa por crime informático, burla ou extorsão</span><a href="https://www.policiajudiciaria.pt" target="_blank" rel="noopener">policiajudiciaria.pt</a></div>
-      <div class="glass org"><b>Comissão Nacional de Proteção de Dados</b><span>Fugas de dados pessoais (empresas: 72 horas)</span><a href="https://www.cnpd.pt" target="_blank" rel="noopener">cnpd.pt</a></div>
-      <div class="glass org"><b>Emergência</b><span>Perigo imediato para pessoas</span><strong style="font:800 22px Sora;color:var(--hot)">112</strong></div>
-    </div>
+    <div class="orgs" id="orgs"></div>
   </div>
 </section>
 
 <footer class="sect">
-  <h2>Fontes</h2>
+  <h2 data-t="sourcesH"></h2>
   <ul class="src" id="src"></ul>
-  <p class="note" style="max-width:85ch">As reivindicações de ransomware são publicadas pelos próprios grupos criminosos e não estão confirmadas pelas vítimas. As notícias são filtradas por menções a países europeus. Este site descreve ataques e ensina a proteger-se, mas não publica dados roubados nem instruções de ataque.</p>
+  <p class="note" style="max-width:85ch" data-t="srcNote"></p>
 </footer>
 
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
 
-<script src="europe.js"></script>
+<script src="mundo.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let all=[],P={},state={},fType=new Set(),fCountry=null,newIds=new Set(),period=7;
+let all=[],state={},fType=new Set(),fCountry=null,newIds=new Set(),period=7,STATIC=false;
 
-const T={ransomware:['Ransomware','#ff2e63'],ia:['Ataque com IA','#4d8dff'],fuga:['Fuga de dados','#ff9f1c'],phishing:['Phishing e burla','#ff4fd8'],ddos:['DDoS','#ffd23f'],espionagem:['Espionagem','#b388ff'],vulnerabilidade:['Vulnerabilidade','#9fb3c8'],alerta:['Alerta oficial','#00d48a'],botnet:['Botnet','#d39a62'],falha:['Falha de internet','#22d3ee'],incidente:['Incidente','#5fd3bc']};
+/* ---------- Línguas ---------- */
+const S={
+pt:{loc:'pt-PT',html:'pt-PT',title:'Radar Ciber · Ciberataques no mundo em tempo real',sub:'Ciberataques no mundo',h1:'Ciberataques e falhas de internet, em tempo real',
+ connecting:'A ligar…',live:'Em direto',updated:'Atualizado',offline:'Sem ligação',reconnect:'A religar…',nodata:'Dados indisponíveis',
+ sound:'Som',soundOn:'Som ligado',soundAria:'Som dos alertas',victim:'Fui vítima',victimAria:'Fui vítima: o que fazer',
+ k24:'últimas 24 h',k7:'últimos 7 dias',krw:'ransomware, 7 dias',kc:'países atingidos',vs:'{d}% vs semana anterior',
+ h24:'Últimas 24 horas',peak:'máx. {n} por hora',nocases:'sem casos',now:'agora',showAll:'Mostrar todos',
+ note:'Cada ponto é um caso. Clique num ponto para ver a ficha, num losango para ver um centro de internet ou num país para filtrar. Arraste para mover o mapa.',
+ noteGlobal:'{n} casos sem país definido (globais ou da Europa em geral) não aparecem no mapa. ',
+ p7:'7 dias',p30:'30 dias',pall:'Tudo',test:'Testar alerta',hubsBtn:'Centros de internet',follow:'Seguir alertas',
+ world:'Mundo',europe:'Europa',americas:'Américas',asia:'Ásia-Pacífico',africa:'África e Médio Oriente',regionAria:'Região do mapa',periodAria:'Período',
+ zoomIn:'Aproximar',zoomOut:'Afastar',zoomHome:'Ver a região inteira',mapAria:'Mapa-múndi com os ciberataques e falhas de internet',
+ liveH:'Ao vivo',cases:'{n} casos',case1:'1 caso',search:'Pesquisar empresa, grupo, país…',searchAria:'Pesquisar',noMatch:'Nenhum caso com estes filtros.',collecting:'A recolher os primeiros dados das fontes…',
+ unconfirmed:'não confirmado',latest:'Últimos',analysis:'Análise',analysisLead:'Como evoluíram os casos nas últimas duas semanas, onde se concentram e que grupos de ransomware estão mais ativos.',
+ trend:'Tendência, 14 dias',trendSub:'Casos por dia, por tipo',byCountry:'Países mais atingidos',byCountrySub:'No período escolhido',byActor:'Grupos mais ativos',byActorSub:'Reivindicações de ransomware no período',noData:'Sem dados no período.',
+ infraH:'Infraestrutura da internet no mundo',infraLead:'Os grandes pontos de troca de tráfego, polos de centros de dados e chegadas de cabos submarinos por onde passa grande parte da internet. Aparecem no mapa como losangos e ficam a ciano quando há uma falha reportada nesse local ou país nas últimas 24 horas.',
+ hubOk:'Sem falhas reportadas nas últimas 24 h',hubDown:'{n} falha(s) nas últimas 24 h',ix:'Ponto de troca de tráfego: aqui ligam-se entre si as redes de muitos operadores.',dc:'Grande polo de centros de dados, onde estão alojados muitos serviços e nuvens.',cable:'Chegada de cabos submarinos que ligam continentes.',
+ helpH:'Foi alvo de um ataque ou de uma burla?',helpLead:'Este site é apenas informativo e não recebe denúncias. Se for vítima, siga estes passos e contacte diretamente as entidades oficiais.',
+ steps:['Não pague nem responda ao atacante, e não apague as mensagens: são prova.','Mude as palavras-passe a partir de outro aparelho e ative a autenticação de dois fatores.','Se houve dinheiro envolvido, ligue já ao seu banco para bloquear cartões e transferências.','Apresente queixa às autoridades e, se for uma empresa, comunique o incidente.'],
+ orgs:[['Centro Nacional de Cibersegurança','Incidentes de cibersegurança em Portugal','https://www.cncs.gov.pt','cncs.gov.pt'],['Polícia Judiciária','Queixa por crime informático, burla ou extorsão','https://www.policiajudiciaria.pt','policiajudiciaria.pt'],['Comissão Nacional de Proteção de Dados','Fugas de dados pessoais (empresas: 72 horas)','https://www.cnpd.pt','cnpd.pt'],['Emergência','Perigo imediato para pessoas','','112']],
+ sourcesH:'Fontes',working:'A funcionar',error:'Erro',srcNote:'As reivindicações de ransomware são publicadas pelos próprios grupos criminosos e não estão confirmadas pelas vítimas. As notícias e os avisos das fontes aparecem na língua original (inglês). Este site descreve ataques e ensina a proteger-se, mas não publica dados roubados nem instruções de ataque.',
+ fSource:'Fonte',fCountry:'País',fSector:'Setor',fActor:'Autor',fIoc:'Indicador',noDesc:'Sem descrição na fonte.',claim:'Reivindicação publicada por um grupo criminoso. Não foi confirmada pela organização visada.',protect:'Como se proteger',viewSrc:'Ver na fonte',close:'Fechar',orig:'Texto original da fonte, em inglês.',testTag:'Teste',
+ EU:'União Europeia',WW:'Global',agoMin:'há {n} min',agoH:'há {n} h',
+ T:{ransomware:'Ransomware',ia:'Ataque com IA',fuga:'Fuga de dados',phishing:'Phishing e burla',ddos:'DDoS',espionagem:'Espionagem',vulnerabilidade:'Vulnerabilidade',alerta:'Alerta oficial',botnet:'Botnet',falha:'Falha de internet',incidente:'Incidente'},
+ K:{rw:'{victim} reivindicada pelo grupo {group}',ioda:'Falha de internet detetada em {country}',iodaS:'Quebra medida durante {dur} ({method}). Pode ter causa técnica, corte de energia, decisão de um operador ou ataque.',
+    c2:'Servidor de controlo {malware} ativo em {country}',c2S:'Servidor de comando e controlo (C2) da botnet {malware}, alojado em {as}. Bloqueie este endereço na firewall.',
+    cloud:'Falha na {prov} em {city}',cloudG:'Falha global na {prov}',cloudW:'Falha na {prov}: {what}'},
+ M:{bgp:'perda de rotas BGP','ping-slash24':'redes que deixaram de responder',gtr:'quebra de tráfego para os serviços Google'},
+ SEC:{Alojamento:'Alojamento','Infraestrutura de internet':'Infraestrutura de internet'},
+ ADV:{ransomware:['Mantenha cópias de segurança desligadas da rede (regra 3-2-1) e teste a recuperação.','Ative a autenticação de dois fatores na VPN, no email e no acesso remoto.','Se for vítima: isole as máquinas, não pague e contacte as autoridades.'],
+  ia:['Desconfie de pedidos urgentes por voz ou vídeo, mesmo de caras ou vozes conhecidas.','Confirme sempre por outro canal; combine uma palavra-código com a família e a equipa.','Não cole dados sensíveis em assistentes de IA desconhecidos.'],
+  fuga:['Mude a palavra-passe do serviço afetado e de todos onde a usou.','Ative a autenticação de dois fatores.','Espere phishing com os seus dados: confirme qualquer contacto inesperado.','Empresas na UE: notificar a autoridade de proteção de dados em 72 horas (RGPD).'],
+  phishing:['Não clique em links de SMS ou email que peçam pagamentos ou dados.','Entre no site oficial escrevendo o endereço à mão.','Reporte a mensagem e apague-a.'],
+  ddos:['Use proteção anti-DDoS ou uma CDN à frente do site.','Tenha o contacto do seu fornecedor de internet para mitigação.'],
+  espionagem:['Mantenha sistemas atualizados e registos de acesso guardados.','Reforce a proteção de contas de administração e de email.'],
+  vulnerabilidade:['Aplique já a atualização do fabricante.','Se não puder, aplique a mitigação indicada e vigie os registos.'],
+  alerta:['Leia o aviso oficial e verifique se usa os produtos indicados.','Atualize ou mitigue conforme as instruções.'],
+  botnet:['Bloqueie o endereço na firewall.','Procure nos registos ligações a este endereço: indicam uma máquina infetada.'],
+  falha:['Uma falha nem sempre é um ataque: pode ser avaria, corte de energia ou cabo danificado.','Confirme na página de estado do seu operador ou fornecedor de serviços.','Tenha uma ligação alternativa (dados móveis) e cópias locais do que é essencial.'],
+  incidente:['Acompanhe a fonte original para mais detalhes.','Reveja as boas práticas: atualizações, cópias de segurança e dois fatores.']}},
+en:{loc:'en-GB',html:'en',title:'Radar Ciber · Live cyberattacks worldwide',sub:'Cyberattacks worldwide',h1:'Cyberattacks and internet outages, live',
+ connecting:'Connecting…',live:'Live',updated:'Updated',offline:'Offline',reconnect:'Reconnecting…',nodata:'Data unavailable',
+ sound:'Sound',soundOn:'Sound on',soundAria:'Alert sound',victim:'I was attacked',victimAria:'I was attacked: what to do',
+ k24:'last 24 h',k7:'last 7 days',krw:'ransomware, 7 days',kc:'countries hit',vs:'{d}% vs previous week',
+ h24:'Last 24 hours',peak:'max {n} per hour',nocases:'no cases',now:'now',showAll:'Show all',
+ note:'Each dot is a case. Click a dot to open it, a diamond to see an internet hub, or a country to filter. Drag to move the map.',
+ noteGlobal:'{n} cases with no specific country (global or EU-wide) are not shown on the map. ',
+ p7:'7 days',p30:'30 days',pall:'All',test:'Test alert',hubsBtn:'Internet hubs',follow:'Follow alerts',
+ world:'World',europe:'Europe',americas:'Americas',asia:'Asia-Pacific',africa:'Africa & Middle East',regionAria:'Map region',periodAria:'Period',
+ zoomIn:'Zoom in',zoomOut:'Zoom out',zoomHome:'Show the whole region',mapAria:'World map of cyberattacks and internet outages',
+ liveH:'Live feed',cases:'{n} cases',case1:'1 case',search:'Search company, group, country…',searchAria:'Search',noMatch:'No cases match these filters.',collecting:'Collecting the first data from the sources…',
+ unconfirmed:'unconfirmed',latest:'Latest',analysis:'Analysis',analysisLead:'How cases have changed over the last two weeks, where they concentrate and which ransomware groups are most active.',
+ trend:'14-day trend',trendSub:'Cases per day, by type',byCountry:'Most affected countries',byCountrySub:'In the selected period',byActor:'Most active groups',byActorSub:'Ransomware claims in the period',noData:'No data for this period.',
+ infraH:'Internet infrastructure worldwide',infraLead:'The major internet exchange points, data centre hubs and submarine cable landings that carry much of the internet. They appear on the map as diamonds and turn cyan when an outage is reported at that place or in that country in the last 24 hours.',
+ hubOk:'No outages reported in the last 24 h',hubDown:'{n} outage(s) in the last 24 h',ix:'Internet exchange point: where many operators’ networks connect to each other.',dc:'Major data centre hub hosting many services and clouds.',cable:'Landing point for submarine cables that link continents.',
+ helpH:'Have you been hit by an attack or a scam?',helpLead:'This site is for information only and does not take reports. If you are a victim, follow these steps and contact the official bodies directly.',
+ steps:['Do not pay or reply to the attacker, and do not delete the messages: they are evidence.','Change your passwords from another device and turn on two-factor authentication.','If money was involved, call your bank straight away to block cards and transfers.','Report it to the police and, if you are a business, notify the incident.'],
+ orgs:[['Europol','Links to report cybercrime to the police in each EU country','https://www.europol.europa.eu/report-a-crime/report-cybercrime-online','europol.europa.eu'],['National CSIRTs (ENISA)','Find your country’s cyber incident response team','https://csirtsnetwork.eu/','csirtsnetwork.eu'],['Portugal: CNCS','Cyber incidents in Portugal','https://www.cncs.gov.pt','cncs.gov.pt'],['Emergency','Immediate danger to people (Europe)','','112']],
+ sourcesH:'Sources',working:'Working',error:'Error',srcNote:'Ransomware claims are published by the criminal groups themselves and are not confirmed by the victims. News and advisories appear in their original language. This site describes attacks and teaches protection, but does not publish stolen data or attack instructions.',
+ fSource:'Source',fCountry:'Country',fSector:'Sector',fActor:'Actor',fIoc:'Indicator',noDesc:'No description from the source.',claim:'Claim published by a criminal group. Not confirmed by the targeted organisation.',protect:'How to protect yourself',viewSrc:'View source',close:'Close',orig:'',testTag:'Test',
+ EU:'European Union',WW:'Global',agoMin:'{n} min ago',agoH:'{n} h ago',
+ T:{ransomware:'Ransomware',ia:'AI-driven attack',fuga:'Data breach',phishing:'Phishing & scams',ddos:'DDoS',espionagem:'Espionage',vulnerabilidade:'Vulnerability',alerta:'Official advisory',botnet:'Botnet',falha:'Internet outage',incidente:'Incident'},
+ K:{rw:'{victim} claimed by the {group} group',ioda:'Internet outage detected in {country}',iodaS:'Disruption measured for {dur} ({method}). It may be technical, a power cut, an operator decision or an attack.',
+    c2:'{malware} control server active in {country}',c2S:'Command-and-control (C2) server of the {malware} botnet, hosted by {as}. Block this address in your firewall.',
+    cloud:'{prov} outage in {city}',cloudG:'Global {prov} outage',cloudW:'{prov} outage: {what}'},
+ M:{bgp:'loss of BGP routes','ping-slash24':'networks no longer responding',gtr:'drop in traffic to Google services'},
+ SEC:{Alojamento:'Hosting','Infraestrutura de internet':'Internet infrastructure'},
+ ADV:{ransomware:['Keep backups disconnected from the network (3-2-1 rule) and test restoring them.','Turn on two-factor authentication for VPN, email and remote access.','If you are hit: isolate the machines, do not pay and contact the authorities.'],
+  ia:['Be wary of urgent requests by voice or video, even from familiar faces or voices.','Always confirm through another channel; agree a code word with family and colleagues.','Do not paste sensitive data into unknown AI assistants.'],
+  fuga:['Change the password for the affected service and anywhere you reused it.','Turn on two-factor authentication.','Expect phishing using your data: verify any unexpected contact.','Businesses in the EU: notify the data protection authority within 72 hours (GDPR).'],
+  phishing:['Do not click links in texts or emails asking for payments or data.','Go to the official site by typing the address yourself.','Report the message and delete it.'],
+  ddos:['Use DDoS protection or a CDN in front of your site.','Keep your internet provider’s contact for mitigation.'],
+  espionagem:['Keep systems updated and access logs stored.','Strengthen protection of admin and email accounts.'],
+  vulnerabilidade:['Apply the vendor’s update now.','If you cannot, apply the recommended mitigation and watch the logs.'],
+  alerta:['Read the official advisory and check whether you use the listed products.','Update or mitigate as instructed.'],
+  botnet:['Block the address in your firewall.','Search your logs for connections to it: they point to an infected machine.'],
+  falha:['An outage is not always an attack: it may be a fault, a power cut or a damaged cable.','Check your operator’s or provider’s status page.','Have a backup connection (mobile data) and local copies of what is essential.'],
+  incidente:['Follow the original source for details.','Review good practice: updates, backups and two-factor authentication.']}},
+fr:{loc:'fr-FR',html:'fr',title:'Radar Ciber · Cyberattaques dans le monde en direct',sub:'Cyberattaques dans le monde',h1:'Cyberattaques et pannes d’internet, en direct',
+ connecting:'Connexion…',live:'En direct',updated:'Mis à jour',offline:'Hors ligne',reconnect:'Reconnexion…',nodata:'Données indisponibles',
+ sound:'Son',soundOn:'Son activé',soundAria:'Son des alertes',victim:'Je suis victime',victimAria:'Je suis victime : que faire',
+ k24:'dernières 24 h',k7:'7 derniers jours',krw:'rançongiciels, 7 jours',kc:'pays touchés',vs:'{d} % vs semaine précédente',
+ h24:'Dernières 24 heures',peak:'max {n} par heure',nocases:'aucun cas',now:'maintenant',showAll:'Tout afficher',
+ note:'Chaque point est un cas. Cliquez sur un point pour ouvrir sa fiche, sur un losange pour voir un nœud internet ou sur un pays pour filtrer. Faites glisser pour déplacer la carte.',
+ noteGlobal:'{n} cas sans pays précis (mondiaux ou à l’échelle de l’UE) ne figurent pas sur la carte. ',
+ p7:'7 jours',p30:'30 jours',pall:'Tout',test:'Tester une alerte',hubsBtn:'Nœuds internet',follow:'Suivre les alertes',
+ world:'Monde',europe:'Europe',americas:'Amériques',asia:'Asie-Pacifique',africa:'Afrique et Moyen-Orient',regionAria:'Région de la carte',periodAria:'Période',
+ zoomIn:'Zoomer',zoomOut:'Dézoomer',zoomHome:'Voir toute la région',mapAria:'Carte du monde des cyberattaques et des pannes d’internet',
+ liveH:'En direct',cases:'{n} cas',case1:'1 cas',search:'Rechercher entreprise, groupe, pays…',searchAria:'Rechercher',noMatch:'Aucun cas ne correspond à ces filtres.',collecting:'Collecte des premières données…',
+ unconfirmed:'non confirmé',latest:'Dernières',analysis:'Analyse',analysisLead:'L’évolution des cas sur les deux dernières semaines, où ils se concentrent et quels groupes de rançongiciel sont les plus actifs.',
+ trend:'Tendance sur 14 jours',trendSub:'Cas par jour, par type',byCountry:'Pays les plus touchés',byCountrySub:'Sur la période choisie',byActor:'Groupes les plus actifs',byActorSub:'Revendications de rançongiciel sur la période',noData:'Aucune donnée sur la période.',
+ infraH:'L’infrastructure d’internet dans le monde',infraLead:'Les grands points d’échange internet, pôles de centres de données et points d’atterrissement de câbles sous-marins par où passe une grande partie d’internet. Ils figurent sur la carte sous forme de losanges et passent au cyan lorsqu’une panne est signalée à cet endroit ou dans ce pays au cours des dernières 24 heures.',
+ hubOk:'Aucune panne signalée ces dernières 24 h',hubDown:'{n} panne(s) ces dernières 24 h',ix:'Point d’échange internet : les réseaux de nombreux opérateurs s’y interconnectent.',dc:'Grand pôle de centres de données hébergeant de nombreux services et clouds.',cable:'Point d’atterrissement de câbles sous-marins reliant les continents.',
+ helpH:'Victime d’une attaque ou d’une arnaque ?',helpLead:'Ce site est uniquement informatif et ne reçoit pas de signalements. Si vous êtes victime, suivez ces étapes et contactez directement les organismes officiels.',
+ steps:['Ne payez pas et ne répondez pas à l’attaquant, et ne supprimez pas les messages : ce sont des preuves.','Changez vos mots de passe depuis un autre appareil et activez l’authentification à deux facteurs.','S’il y a de l’argent en jeu, appelez tout de suite votre banque pour bloquer cartes et virements.','Portez plainte et, si vous êtes une entreprise, déclarez l’incident.'],
+ orgs:[['Cybermalveillance.gouv.fr','Assistance aux victimes en France','https://www.cybermalveillance.gouv.fr','cybermalveillance.gouv.fr'],['Europol','Liens pour signaler un cybercrime à la police de chaque pays de l’UE','https://www.europol.europa.eu/report-a-crime/report-cybercrime-online','europol.europa.eu'],['CSIRT nationaux (ENISA)','Trouvez l’équipe de réponse aux incidents de votre pays','https://csirtsnetwork.eu/','csirtsnetwork.eu'],['Urgence','Danger immédiat pour les personnes (Europe)','','112']],
+ sourcesH:'Sources',working:'Opérationnelle',error:'Erreur',srcNote:'Les revendications de rançongiciel sont publiées par les groupes criminels eux-mêmes et ne sont pas confirmées par les victimes. Les actualités et les avis des sources apparaissent dans leur langue d’origine (anglais). Ce site décrit les attaques et explique comment se protéger, mais ne publie ni données volées ni instructions d’attaque.',
+ fSource:'Source',fCountry:'Pays',fSector:'Secteur',fActor:'Auteur',fIoc:'Indicateur',noDesc:'Pas de description dans la source.',claim:'Revendication publiée par un groupe criminel. Non confirmée par l’organisation visée.',protect:'Comment se protéger',viewSrc:'Voir la source',close:'Fermer',orig:'Texte original de la source, en anglais.',testTag:'Test',
+ EU:'Union européenne',WW:'Mondial',agoMin:'il y a {n} min',agoH:'il y a {n} h',
+ T:{ransomware:'Rançongiciel',ia:'Attaque par IA',fuga:'Fuite de données',phishing:'Hameçonnage et arnaques',ddos:'DDoS',espionagem:'Espionnage',vulnerabilidade:'Vulnérabilité',alerta:'Avis officiel',botnet:'Botnet',falha:'Panne d’internet',incidente:'Incident'},
+ K:{rw:'{victim} revendiquée par le groupe {group}',ioda:'Panne d’internet détectée : {country}',iodaS:'Coupure mesurée pendant {dur} ({method}). Elle peut être technique, due à une coupure de courant, à une décision d’un opérateur ou à une attaque.',
+    c2:'Serveur de contrôle {malware} actif : {country}',c2S:'Serveur de commande et de contrôle (C2) du botnet {malware}, hébergé par {as}. Bloquez cette adresse dans votre pare-feu.',
+    cloud:'Panne {prov} à {city}',cloudG:'Panne mondiale {prov}',cloudW:'Panne {prov} : {what}'},
+ M:{bgp:'perte de routes BGP','ping-slash24':'réseaux qui ne répondent plus',gtr:'baisse du trafic vers les services Google'},
+ SEC:{Alojamento:'Hébergement','Infraestrutura de internet':'Infrastructure internet'},
+ ADV:{ransomware:['Gardez des sauvegardes déconnectées du réseau (règle 3-2-1) et testez la restauration.','Activez l’authentification à deux facteurs sur le VPN, la messagerie et l’accès à distance.','En cas d’attaque : isolez les machines, ne payez pas et contactez les autorités.'],
+  ia:['Méfiez-vous des demandes urgentes par voix ou vidéo, même de visages ou de voix connus.','Vérifiez toujours par un autre canal ; convenez d’un mot de code avec la famille et l’équipe.','Ne collez pas de données sensibles dans des assistants d’IA inconnus.'],
+  fuga:['Changez le mot de passe du service touché et partout où vous l’avez réutilisé.','Activez l’authentification à deux facteurs.','Attendez-vous à de l’hameçonnage utilisant vos données : vérifiez tout contact inattendu.','Entreprises dans l’UE : notifier l’autorité de protection des données sous 72 heures (RGPD).'],
+  phishing:['Ne cliquez pas sur les liens de SMS ou d’e-mails demandant un paiement ou des données.','Allez sur le site officiel en tapant vous-même l’adresse.','Signalez le message et supprimez-le.'],
+  ddos:['Utilisez une protection anti-DDoS ou un CDN devant votre site.','Gardez le contact de votre fournisseur d’accès pour l’atténuation.'],
+  espionagem:['Maintenez les systèmes à jour et conservez les journaux d’accès.','Renforcez la protection des comptes d’administration et de messagerie.'],
+  vulnerabilidade:['Appliquez dès maintenant la mise à jour de l’éditeur.','Sinon, appliquez la mesure d’atténuation recommandée et surveillez les journaux.'],
+  alerta:['Lisez l’avis officiel et vérifiez si vous utilisez les produits cités.','Mettez à jour ou atténuez selon les instructions.'],
+  botnet:['Bloquez l’adresse dans votre pare-feu.','Cherchez dans vos journaux des connexions vers elle : elles signalent une machine infectée.'],
+  falha:['Une panne n’est pas toujours une attaque : ce peut être une défaillance, une coupure de courant ou un câble endommagé.','Consultez la page d’état de votre opérateur ou fournisseur.','Prévoyez une connexion de secours (données mobiles) et des copies locales de l’essentiel.'],
+  incidente:['Suivez la source originale pour plus de détails.','Revoyez les bonnes pratiques : mises à jour, sauvegardes et double authentification.']}}};
+let L=(()=>{const q=new URLSearchParams(location.search).get('lang');if(S[q])return q;try{const s=localStorage.getItem('obs-lang');if(S[s])return s}catch{}
+  const n=(navigator.language||'pt').slice(0,2);return S[n]?n:'en'})();
+const t=(k,v)=>{let s=S[L][k]??S.pt[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
+const plural=n=>n===1?t('case1'):t('cases',{n});
+let DN=null;const name=c=>{if(c==='EU'||c==='WW')return t(c);try{DN=DN||new Intl.DisplayNames([S[L].loc],{type:'region'});return DN.of(c)||c}catch{return c}};
+
+// nomes de cidades nas várias línguas (inglês por omissão): inglês|português|francês
+const CN={};('London|Londres|Londres;Lisbon|Lisboa|Lisbonne;Milan|Milão|Milan;Munich|Munique|Munich;Zurich|Zurique|Zurich;Copenhagen|Copenhaga|Copenhague;Warsaw|Varsóvia|Varsovie;Prague|Praga|Prague;Vienna|Viena|Vienne;Brussels|Bruxelas|Bruxelles;Stockholm|Estocolmo|Stockholm;Helsinki|Helsínquia|Helsinki;Athens|Atenas|Athènes;Bucharest|Bucareste|Bucarest;Kyiv|Kiev|Kyiv;Vilnius|Vílnius|Vilnius;Tallinn|Taline|Tallinn;Seville|Sevilha|Séville;Turin|Turim|Turin;Hamburg|Hamburgo|Hambourg;Amsterdam|Amesterdão|Amsterdam;Marseille|Marselha|Marseille;Berlin|Berlim|Berlin;Rome|Roma|Rome;Naples|Nápoles|Naples;Geneva|Genebra|Genève;Cologne|Colónia|Cologne;Rotterdam|Roterdão|Rotterdam;The Hague|Haia|La Haye;Antwerp|Antuérpia|Anvers;Valencia|Valência|Valence;Edinburgh|Edimburgo|Édimbourg;Krakow|Cracóvia|Cracovie;Gothenburg|Gotemburgo|Göteborg;Belgrade|Belgrado|Belgrade;Ljubljana|Liubliana|Ljubljana;Reykjavik|Reiquiavique|Reykjavik;Budapest|Budapeste|Budapest;Sofia|Sófia|Sofia;Kharkiv|Carcóvia|Kharkiv;Odesa|Odessa|Odessa;Moscow|Moscovo|Moscou;New York|Nova Iorque|New York;Tokyo|Tóquio|Tokyo;Seoul|Seul|Séoul;Beijing|Pequim|Pékin;Shanghai|Xangai|Shanghai;Singapore|Singapura|Singapour;Mumbai|Bombaim|Bombay;Delhi|Deli|Delhi;Cape Town|Cidade do Cabo|Le Cap;Mexico City|Cidade do México|Mexico;Cairo|Cairo|Le Caire;Istanbul|Istambul|Istanbul;Dubai|Dubai|Dubaï;Taipei|Taipé|Taipei;Montreal|Montreal|Montréal;N. Virginia|Virgínia do Norte|Virginie du Nord;N. California|Califórnia do Norte|Californie du Nord;South Carolina|Carolina do Sul|Caroline du Sud;UAE|Emirados Árabes Unidos|Émirats arabes unis;Bahrain|Barém|Bahreïn;Jakarta|Jacarta|Jakarta;Bangkok|Banguecoque|Bangkok;Manila|Manila|Manille;Zaragoza|Saragoça|Saragosse;Johannesburg|Joanesburgo|Johannesburg;Saint-Ghislain|Saint-Ghislain|Saint-Ghislain;Sines|Sines|Sines;Fortaleza|Fortaleza|Fortaleza;Ashburn|Ashburn|Ashburn;San Jose|San Jose|San José;Hong Kong|Hong Kong|Hong Kong').split(';').forEach(r=>{const[e,p,f]=r.split('|');CN[e]={en:e,pt:p,fr:f}});
+const city=c=>CN[c]?.[L]||c;
+
+/* ---------- Tipos e ícones ---------- */
+const COL={ransomware:'#ff2e63',ia:'#4d8dff',fuga:'#ff9f1c',phishing:'#ff4fd8',ddos:'#ffd23f',espionagem:'#b388ff',vulnerabilidade:'#9fb3c8',alerta:'#00d48a',botnet:'#d39a62',falha:'#22d3ee',incidente:'#5fd3bc'};
+const tl=k=>S[L].T[k]||S[L].T.incidente,tc=k=>COL[k]||COL.incidente;
 const IC={falha:'<path d="M2 8.8a15 15 0 0 1 4.2-2.7M10.7 5.1A15 15 0 0 1 22 8.8M5 12.6a10 10 0 0 1 5.2-2.8M19 12.6a10 10 0 0 0-2.4-1.6M8.5 16.4a5 5 0 0 1 7 0M12 20h.01M2 2l20 20"/>',hub:'<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>',ransomware:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',ia:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',fuga:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3"/><path d="M18 16v6M15 19l3 3 3-3"/>',phishing:'<path d="M4 4h16v12H5.2L4 17.5z"/><path d="M8 9h8M8 12h5"/>',ddos:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',espionagem:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',vulnerabilidade:'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18h.01"/>',alerta:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>',botnet:'<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v5M12 12.5 6.5 17M12 12.5l5.5 4.5"/>',incidente:'<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>'};
 const icon=(k,c)=>`<span class="ic" style="background:${c}22;color:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.incidente}</svg></span>`;
-const ADVICE={
-ransomware:['Mantenha cópias de segurança desligadas da rede (regra 3-2-1) e teste a recuperação.','Ative a autenticação de dois fatores na VPN, no email e no acesso remoto.','Se for vítima: isole as máquinas, não pague e contacte o CNCS e a PJ.'],
-ia:['Desconfie de pedidos urgentes por voz ou vídeo, mesmo de caras ou vozes conhecidas.','Confirme sempre por outro canal; combine uma palavra-código com a família e a equipa.','Não cole dados sensíveis em assistentes de IA desconhecidos.'],
-fuga:['Mude a palavra-passe do serviço afetado e de todos onde a usou.','Ative a autenticação de dois fatores.','Espere phishing com os seus dados: confirme qualquer contacto inesperado.','Empresas: notificar a CNPD em 72 horas (RGPD).'],
-phishing:['Não clique em links de SMS ou email que peçam pagamentos ou dados.','Entre no site oficial escrevendo o endereço à mão.','Reporte a mensagem e apague-a.'],
-ddos:['Use proteção anti-DDoS ou uma CDN à frente do site.','Tenha o contacto do seu fornecedor de internet para mitigação.'],
-espionagem:['Mantenha sistemas atualizados e registos de acesso guardados.','Reforce a proteção de contas de administração e de email.'],
-vulnerabilidade:['Aplique já a atualização do fabricante.','Se não puder, aplique a mitigação indicada e vigie os registos.'],
-alerta:['Leia o aviso oficial e verifique se usa os produtos indicados.','Atualize ou mitigue conforme as instruções.'],
-botnet:['Bloqueie o endereço na firewall.','Procure nos registos ligações a este endereço: indicam uma máquina infetada.'],
-falha:['Uma falha nem sempre é um ataque: pode ser avaria, corte de energia ou cabo danificado.','Confirme na página de estado do seu operador ou fornecedor de serviços.','Tenha uma ligação alternativa (dados móveis) e cópias locais do que é essencial.'],
-incidente:['Acompanhe a fonte original para mais detalhes.','Reveja as boas práticas: atualizações, cópias de segurança e dois fatores.']};
 
-// Capitais (lon, lat): ponto usado quando a fonte só indica o país
-const CAP={AL:[19.8,41.3],AD:[1.5,42.5],AT:[16.4,48.2],BY:[27.6,53.9],BE:[4.35,50.85],BA:[18.4,43.86],BG:[23.3,42.7],HR:[16,45.8],CY:[33.4,35.2],CZ:[14.4,50.1],DK:[12.6,55.7],EE:[24.75,59.44],FI:[24.94,60.17],FR:[2.35,48.86],DE:[13.4,52.52],GR:[23.7,37.98],HU:[19.04,47.5],IS:[-21.9,64.15],IE:[-6.26,53.35],IT:[12.5,41.9],XK:[21.17,42.67],LV:[24.1,56.95],LI:[9.52,47.14],LT:[25.28,54.69],LU:[6.13,49.61],MT:[14.5,35.9],MD:[28.86,47],MC:[7.42,43.74],ME:[19.26,42.44],NL:[4.9,52.37],MK:[21.43,42],NO:[10.75,59.91],PL:[21,52.23],PT:[-9.14,38.72],RO:[26.1,44.43],SM:[12.45,43.94],RS:[20.46,44.8],SK:[17.1,48.15],SI:[14.5,46.05],ES:[-3.7,40.42],SE:[18.07,59.33],CH:[7.45,46.95],UA:[30.52,50.45],GB:[-0.13,51.5],VA:[12.45,41.9],EU:[4.37,50.84]};
-// Cidades reconhecidas no texto das notícias (nome em inglês → lon, lat, nome em português)
-const CITY={London:[-0.13,51.5,'Londres'],Manchester:[-2.24,53.48],Birmingham:[-1.9,52.48],Edinburgh:[-3.19,55.95,'Edimburgo'],Glasgow:[-4.25,55.86],Cardiff:[-3.18,51.48],Belfast:[-5.93,54.6],Paris:[2.35,48.86],Lyon:[4.84,45.76],Marseille:[5.37,43.3,'Marselha'],Toulouse:[1.44,43.6],Berlin:[13.4,52.52,'Berlim'],Munich:[11.58,48.14,'Munique'],Hamburg:[10,53.55,'Hamburgo'],Frankfurt:[8.68,50.11],Cologne:[6.96,50.94,'Colónia'],Amsterdam:[4.9,52.37,'Amesterdão'],Rotterdam:[4.48,51.92,'Roterdão'],'The Hague':[4.3,52.08,'Haia'],Brussels:[4.35,50.85,'Bruxelas'],Antwerp:[4.4,51.22,'Antuérpia'],Madrid:[-3.7,40.42],Barcelona:[2.17,41.39],Valencia:[-0.38,39.47,'Valência'],Seville:[-5.98,37.39,'Sevilha'],Bilbao:[-2.93,43.26],Lisbon:[-9.14,38.72,'Lisboa'],Porto:[-8.61,41.15],Braga:[-8.42,41.55],Coimbra:[-8.43,40.2],Leiria:[-8.81,39.74],Faro:[-7.93,37.02],Rome:[12.5,41.9,'Roma'],Milan:[9.19,45.46,'Milão'],Naples:[14.27,40.85,'Nápoles'],Turin:[7.69,45.07,'Turim'],Vienna:[16.37,48.21,'Viena'],Zurich:[8.54,47.38,'Zurique'],Geneva:[6.14,46.2,'Genebra'],Warsaw:[21,52.23,'Varsóvia'],Krakow:[19.94,50.06,'Cracóvia'],Gdansk:[18.65,54.35],Prague:[14.42,50.08,'Praga'],Budapest:[19.04,47.5,'Budapeste'],Bucharest:[26.1,44.43,'Bucareste'],Sofia:[23.32,42.7,'Sófia'],Athens:[23.73,37.98,'Atenas'],Stockholm:[18.07,59.33,'Estocolmo'],Gothenburg:[11.97,57.7,'Gotemburgo'],Oslo:[10.75,59.91],Bergen:[5.32,60.39],Copenhagen:[12.57,55.68,'Copenhaga'],Helsinki:[24.94,60.17,'Helsínquia'],Dublin:[-6.26,53.35],Tallinn:[24.75,59.44,'Taline'],Riga:[24.1,56.95],Vilnius:[25.28,54.69,'Vílnius'],Kyiv:[30.52,50.45,'Kiev'],Kiev:[30.52,50.45],Lviv:[24.03,49.84],Kharkiv:[36.23,49.99,'Carcóvia'],Odesa:[30.72,46.48,'Odessa'],Minsk:[27.56,53.9],Belgrade:[20.46,44.8,'Belgrado'],Zagreb:[15.98,45.81],Ljubljana:[14.5,46.05,'Liubliana'],Bratislava:[17.1,48.15],Reykjavik:[-21.9,64.15,'Reiquiavique']};
-const CITY_RE=Object.keys(CITY).map(n=>[new RegExp('\\b'+n+'\\b'),n]);
-const E=EUROPE;
-function proj(lon,lat){const r=Math.PI/180,l=lon*r,p=lat*r,l0=E.lon0*r,p0=E.lat0*r;
-  const k=Math.sqrt(2/(1+Math.sin(p0)*Math.sin(p)+Math.cos(p0)*Math.cos(p)*Math.cos(l-l0)));
-  return[E.x0+E.k*k*Math.cos(p)*Math.sin(l-l0),E.y0-E.k*k*(Math.cos(p0)*Math.sin(p)-Math.sin(p0)*Math.cos(p)*Math.cos(l-l0))]}
+/* ---------- Textos de cada caso na língua escolhida ---------- */
+function durTxt(m){if(m<60)return m+' min';const h=m/60;return(h<10?h.toFixed(1):Math.round(h)).toString().replace('.',L==='en'?'.':',')+' h'}
+function kindOf(e){if(e.k)return[e.k,e.v||{}];const m=/^(.*) reivindicada pelo grupo (.*)$/.exec(e.title||'');if(m)return['rw',{victim:m[1],group:m[2]}];return[null,{}]}
+function title(e){const[k,v]=kindOf(e),K=S[L].K,cc=name(e.countries[0]);
+  if(k==='rw')return K.rw.replace('{victim}',v.victim).replace('{group}',v.group);
+  if(k==='ioda')return K.ioda.replace('{country}',cc);
+  if(k==='c2')return K.c2.replace('{malware}',v.malware).replace('{country}',cc);
+  if(k==='cloud'){if(v.what)return K.cloudW.replace('{prov}',v.prov).replace('{what}',v.what);return(v.city?K.cloud.replace('{city}',city(v.city)):K.cloudG).replace('{prov}',v.prov)}
+  return e.title}
+function summary(e){const[k,v]=kindOf(e),K=S[L].K;
+  if(k==='ioda'&&v.min)return K.iodaS.replace('{dur}',durTxt(v.min)).replace('{method}',S[L].M[v.method]||v.method);
+  if(k==='c2')return K.c2S.replace('{malware}',v.malware).replace('{as}',v.as);
+  return e.summary}
+const sector=s=>S[L].SEC[s]||s;
+const isOrig=e=>L!=='en'&&(e.lang==='en'||(e.k==='rw'&&e.summary)||e.k==='cloud');
+
+/* ---------- Mapa-múndi (projeção Equal Earth, igual à de tools/gerar_mundo.py) ---------- */
+const W=MUNDO,B={x:W.box[0],y:W.box[1],w:W.box[2],h:W.box[3]};
+function proj(lon,lat){const r=Math.PI/180,l=lon*r,p=lat*r,M=Math.sqrt(3)/2,A1=1.340264,A2=-0.081106,A3=0.000893,A4=0.003796;
+  const th=Math.asin(M*Math.sin(p)),t2=th*th,t6=t2*t2*t2;
+  return[W.x0+W.k*l*Math.cos(th)/(M*(A1+3*A2*t2+t6*(7*A3+9*A4*t2))),W.y0-W.k*th*(A1+A2*t2+t6*(A3+A4*t2))]}
+const map=$('map');
+$('gland').innerHTML=W.paises.map(p=>`<path data-c="${p.c}" d="${p.d}"><title></title></path>`).join('');
 const hash=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h>>>0};
-const name=c=>c==='EU'?'Europa (geral)':(P[c]||c);
+// cidades reconhecidas no texto das notícias (nome em inglês → lon, lat)
+const CITY={London:[-0.13,51.5],Manchester:[-2.24,53.48],Edinburgh:[-3.19,55.95],Paris:[2.35,48.86],Lyon:[4.84,45.76],Marseille:[5.37,43.3],Berlin:[13.4,52.52],Munich:[11.58,48.14],Hamburg:[10,53.55],Frankfurt:[8.68,50.11],Cologne:[6.96,50.94],Amsterdam:[4.9,52.37],Rotterdam:[4.48,51.92],'The Hague':[4.3,52.08],Brussels:[4.35,50.85],Antwerp:[4.4,51.22],Madrid:[-3.7,40.42],Barcelona:[2.17,41.39],Valencia:[-0.38,39.47],Seville:[-5.98,37.39],Lisbon:[-9.14,38.72],Porto:[-8.61,41.15],Braga:[-8.42,41.55],Coimbra:[-8.43,40.2],Leiria:[-8.81,39.74],Faro:[-7.93,37.02],Rome:[12.5,41.9],Milan:[9.19,45.46],Naples:[14.27,40.85],Turin:[7.69,45.07],Vienna:[16.37,48.21],Zurich:[8.54,47.38],Geneva:[6.14,46.2],Warsaw:[21,52.23],Krakow:[19.94,50.06],Prague:[14.42,50.08],Budapest:[19.04,47.5],Bucharest:[26.1,44.43],Sofia:[23.32,42.7],Athens:[23.73,37.98],Stockholm:[18.07,59.33],Gothenburg:[11.97,57.7],Oslo:[10.75,59.91],Copenhagen:[12.57,55.68],Helsinki:[24.94,60.17],Dublin:[-6.26,53.35],Tallinn:[24.75,59.44],Riga:[24.1,56.95],Vilnius:[25.28,54.69],Kyiv:[30.52,50.45],Kiev:[30.52,50.45],Lviv:[24.03,49.84],Kharkiv:[36.23,49.99],Odesa:[30.72,46.48],Minsk:[27.56,53.9],Belgrade:[20.46,44.8],Zagreb:[15.98,45.81],Ljubljana:[14.5,46.05],Bratislava:[17.1,48.15],Reykjavik:[-21.9,64.15],Moscow:[37.62,55.75],'St. Petersburg':[30.32,59.94],Istanbul:[28.98,41.01],Ankara:[32.86,39.93],'Tel Aviv':[34.78,32.08],Jerusalem:[35.22,31.77],Dubai:[55.3,25.27],'Abu Dhabi':[54.37,24.45],Riyadh:[46.72,24.71],Doha:[51.53,25.29],Tehran:[51.39,35.69],Cairo:[31.24,30.04],Lagos:[3.38,6.52],Nairobi:[36.82,-1.29],Johannesburg:[28.05,-26.2],'Cape Town':[18.42,-33.92],Casablanca:[-7.59,33.57],'New York':[-74,40.71],'Los Angeles':[-118.24,34.05],'San Francisco':[-122.42,37.77],Chicago:[-87.63,41.88],Seattle:[-122.33,47.61],Boston:[-71.06,42.36],Atlanta:[-84.39,33.75],Miami:[-80.19,25.76],Dallas:[-96.8,32.78],Houston:[-95.37,29.76],Denver:[-104.99,39.74],Toronto:[-79.38,43.65],Vancouver:[-123.12,49.28],Montreal:[-73.57,45.5],Ottawa:[-75.7,45.42],'Mexico City':[-99.13,19.43],'São Paulo':[-46.63,-23.55],'Sao Paulo':[-46.63,-23.55],'Rio de Janeiro':[-43.17,-22.91],'Buenos Aires':[-58.38,-34.6],Santiago:[-70.67,-33.45],Bogotá:[-74.07,4.71],Lima:[-77.04,-12.05],Tokyo:[139.69,35.69],Osaka:[135.5,34.69],Seoul:[126.98,37.57],Beijing:[116.4,39.9],Shanghai:[121.47,31.23],Shenzhen:[114.06,22.54],'Hong Kong':[114.17,22.32],Taipei:[121.56,25.03],Singapore:[103.82,1.35],'Kuala Lumpur':[101.69,3.14],Jakarta:[106.85,-6.21],Manila:[120.98,14.6],Bangkok:[100.5,13.76],Hanoi:[105.85,21.03],Mumbai:[72.88,19.08],Delhi:[77.21,28.61],'New Delhi':[77.21,28.61],Bangalore:[77.59,12.97],Bengaluru:[77.59,12.97],Karachi:[67.01,24.86],Sydney:[151.21,-33.87],Melbourne:[144.96,-37.81],Auckland:[174.76,-36.85]};
+const CITY_RE=Object.keys(CITY).map(n=>[new RegExp('(?<![\\w])'+n.replace('.','\\.')+'(?![\\w])'),n]);
 const locCache=new Map();
-function locate(e){if(locCache.has(e.id))return locCache.get(e.id);
-  const s=e.title+' '+e.summary;let L=null;
-  if(e.geo){const[x,y]=proj(e.geo[0],e.geo[1]);L={x,y,name:e.geo[2],city:true};locCache.set(e.id,L);return L}
-  for(const[re,n]of CITY_RE)if(re.test(s)){const c=CITY[n],[x,y]=proj(c[0],c[1]);L={x,y,name:c[2]||n,city:true};break}
-  if(!L){const cc=e.countries.find(c=>CAP[c])||'EU',c=CAP[cc],[x,y]=proj(c[0],c[1]),eu=cc==='EU';
-    const h=hash(e.id),a=(h%360)*Math.PI/180,r=6+(h>>>9)%20; // espalha os pontos do mesmo país
-    L={x:x+(eu?0:Math.cos(a)*r),y:y+(eu?0:Math.sin(a)*r),name:name(cc),city:false}}
-  locCache.set(e.id,L);return L}
+function locate(e){if(locCache.has(e.id))return locCache.get(e.id);let P=null;
+  if(e.geo){const[x,y]=proj(e.geo[0],e.geo[1]);P={x,y,city:e.geo[2],c:e.countries[0]}}
+  else{const s=(e.title||'')+' '+(e.summary||'');for(const[re,n]of CITY_RE)if(re.test(s)){const c=CITY[n],[x,y]=proj(c[0],c[1]);P={x,y,city:n,c:e.countries[0]};break}}
+  if(!P){const cc=e.countries.find(c=>W.cen[c]);if(cc){const[x,y]=W.cen[cc],h=hash(e.id),a=(h%360)*Math.PI/180,r=.8+((h>>>9)%40)/10; // espalha os pontos do mesmo país
+    P={x:x+Math.cos(a)*r,y:y+Math.sin(a)*r,c:cc}}}
+  locCache.set(e.id,P);return P}
+const placeName=P=>P?(P.city?city(P.city)+(P.c&&W.cen[P.c]?', '+name(P.c):''):name(P.c)):'';
 
-// mapa centrado na Europa: países com contorno
-{// extremos da Europa: Islândia, Cabo de São Vicente, Cabo Norte, leste da Ucrânia, Chipre, Creta
- const pts=[[-24.5,65.5],[-16,66.6],[-10.5,52],[-9.5,37],[-5.6,36],[-1,60.8],[25.8,71.2],[31,70],[40.2,49.5],[38,47],[34.6,34.6],[24,34.8]].map(([a,b])=>proj(a,b));
- const pad=18,x0=Math.min(...pts.map(p=>p[0]))-pad,y0=Math.min(...pts.map(p=>p[1]))-pad,x1=Math.max(...pts.map(p=>p[0]))+pad,y1=Math.max(...pts.map(p=>p[1]))+pad;
- const vw=x1-x0,vh=y1-y0;$('map').setAttribute('viewBox',`${x0.toFixed(0)} ${y0.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`);$('map').style.aspectRatio=`${vw.toFixed(0)}/${vh.toFixed(0)}`;
- $('gland').innerHTML=E.fundo.map(d=>`<path class="bgl" d="${d}"/>`).join('')+E.paises.map(p=>`<path data-c="${p.c}" d="${p.d}"/>`).join('')}
-$('gcty').innerHTML=E.paises.map(p=>`<path d="${p.d}" data-c="${p.c}"><title></title></path>`).join('');
+// vista do mapa: regiões, aproximação, arrastar
+const REG={world:null,europe:[-25,34,45,71],americas:[-168,-56,-30,72],asia:[60,-47,180,55],africa:[-20,-36,62,42]};
+let region='world';try{const r=localStorage.getItem('obs-regiao');if(r in REG)region=r}catch{}
+let view={...B},anim=0;
+function setView(v){view=v;map.setAttribute('viewBox',`${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`)}
+function aspect(){const r=map.getBoundingClientRect();return r.width&&r.height?r.width/r.height:2}
+function shape(x,y,w,h){const a=aspect();if(w/h<a){const n=h*a;x-=(n-w)/2;w=n}else{const n=w/a;y-=(n-h)/2;h=n}
+  if(w>B.w*1.02){const k=B.w*1.02/w;x+=(w-w*k)/2;y+=(h-h*k)/2;w*=k;h*=k}
+  const cx=Math.min(Math.max(x+w/2,B.x),B.x+B.w),cy=Math.min(Math.max(y+h/2,B.y),B.y+B.h);return{x:cx-w/2,y:cy-h/2,w,h}}
+function homeView(){const r=REG[region];if(!r)return shape(B.x,B.y,B.w,B.h);const pts=[];
+  for(let i=0;i<=8;i++)for(let j=0;j<=8;j++)pts.push(proj(r[0]+(r[2]-r[0])*i/8,r[1]+(r[3]-r[1])*j/8));
+  const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]),x0=Math.min(...xs),y0=Math.min(...ys);return shape(x0,y0,Math.max(...xs)-x0,Math.max(...ys)-y0)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function zoomTo(v,ms=750){cancelAnimationFrame(anim);if(reduce||!ms){setView(v);drawDots();return}const f={...view},t0=performance.now();
+  const st=n=>{const k=Math.min(1,(n-t0)/ms),q=k<.5?4*k*k*k:1-(-2*k+2)**3/2;setView({x:f.x+(v.x-f.x)*q,y:f.y+(v.y-f.y)*q,w:f.w+(v.w-f.w)*q,h:f.h+(v.h-f.h)*q});
+    if(k<1)anim=requestAnimationFrame(st);else drawDots()};anim=requestAnimationFrame(st)}
+function zoomAt(cx,cy,f){const w=Math.max(B.w/14,Math.min(B.w*1.02,view.w/f)),h=w/aspect();zoomTo(shape(cx-w/2,cy-h/2,w,h),400)}
+const upx=()=>{const r=map.getBoundingClientRect();return r.width?Math.max(view.w/r.width,view.h/r.height):1}; // unidades do mapa por píxel
+let userMoved=false;
+$('zin').onclick=()=>{userMoved=true;zoomAt(view.x+view.w/2,view.y+view.h/2,1.8)};
+$('zout').onclick=()=>{userMoved=true;zoomAt(view.x+view.w/2,view.y+view.h/2,1/1.8)};
+$('zhome').onclick=()=>{userMoved=false;zoomTo(homeView())};
+let drag=null,dragged=false;
+map.addEventListener('pointerdown',e=>{if(e.button)return;drag={x:e.clientX,y:e.clientY,v:{...view},u:upx()};dragged=false});
+map.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!dragged&&Math.hypot(dx,dy)<5)return;
+  if(!dragged){dragged=true;map.setPointerCapture(e.pointerId);map.classList.add('drag');cancelAnimationFrame(anim)}
+  userMoved=true;setView(shape(drag.v.x-dx*drag.u,drag.v.y-dy*drag.u,drag.v.w,drag.v.h))});
+const endDrag=()=>{if(drag&&dragged)drawDots();drag=null;map.classList.remove('drag')};
+map.addEventListener('pointerup',endDrag);map.addEventListener('pointercancel',endDrag);
+map.addEventListener('dblclick',e=>{const r=map.getBoundingClientRect(),u=upx();userMoved=true;
+  zoomAt(view.x+view.w/2+(e.clientX-r.left-r.width/2)*u,view.y+view.h/2+(e.clientY-r.top-r.height/2)*u,2)});
 
-// filtros guardados
-try{const s=JSON.parse(localStorage.getItem('obs-filtros')||'{}');if(s.period)period=+s.period;(s.types||[]).forEach(t=>fType.add(t))}catch{}
+/* ---------- Filtros, números e desenho ---------- */
+try{const s=JSON.parse(localStorage.getItem('obs-filtros')||'{}');if(s.period)period=+s.period;(s.types||[]).forEach(x=>fType.add(x))}catch{}
 const remember=()=>{try{localStorage.setItem('obs-filtros',JSON.stringify({period,types:[...fType]}))}catch{}};
-function ago(d){const m=Math.round((Date.now()-new Date(d))/6e4);if(m<1)return'agora';if(m<60)return`há ${m} min`;const h=Math.round(m/60);if(h<48)return`há ${h} h`;return new Date(d).toLocaleDateString('pt-PT',{day:'numeric',month:'short'})}
+function ago(d){const m=Math.round((Date.now()-new Date(d))/6e4);if(m<1)return t('now');if(m<60)return t('agoMin',{n:m});const h=Math.round(m/60);if(h<48)return t('agoH',{n:h});return new Date(d).toLocaleDateString(S[L].loc,{day:'numeric',month:'short'})}
 const within=(e,days)=>Date.now()-new Date(e.date)<=days*864e5;
 function filtered(){const q=$('q').value.trim().toLowerCase();
-  return all.filter(e=>within(e,period)&&(!fType.size||fType.has(e.type))&&(!fCountry||e.countries.includes(fCountry))&&(!q||(e.title+' '+e.summary+' '+e.actor+' '+e.sector).toLowerCase().includes(q)))}
-
-// números com contagem animada
+  return all.filter(e=>within(e,period)&&(!fType.size||fType.has(e.type))&&(!fCountry||e.countries.includes(fCountry))&&
+    (!q||(title(e)+' '+e.summary+' '+e.actor+' '+e.sector+' '+e.countries.map(name).join(' ')).toLowerCase().includes(q)))}
 const shown={};
-function count(id,v){const el=$(id),from=shown[id]??0;shown[id]=v;
-  if(from===v||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=v;return}
-  const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/800);el.textContent=Math.round(from+(v-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
-
+function count(id,v){const el=$(id),from=shown[id]??0;shown[id]=v;if(from===v||reduce){el.textContent=v;return}
+  const t0=performance.now();const st=n=>{const k=Math.min(1,(n-t0)/800);el.textContent=Math.round(from+(v-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function rank(rows,c){rows.sort((a,b)=>b[1]-a[1]);rows=rows.slice(0,8);const m=Math.max(1,...rows.map(r=>r[1]));
-  return rows.map(([nm,n],i)=>`<div class="rk"><span class="no">${i+1}</span><span class="nm">${esc(nm)}</span><span class="n num">${n}</span><div class="bar"><i style="width:${100*n/m}%;background:${c}"></i></div></div>`).join('')||'<p class="empty">Sem dados no período.</p>'}
+  return rows.map(([nm,n],i)=>`<div class="rk"><span class="no">${i+1}</span><span class="nm">${esc(nm)}</span><span class="n num">${n}</span><div class="bar"><i style="width:${100*n/m}%;background:${c}"></i></div></div>`).join('')||`<p class="empty">${t('noData')}</p>`}
 
+let list=[];
+function drawDots(){const u=upx(),r=Math.max(1.2,4.2*u);
+  $('gdots').innerHTML=list.slice(0,800).map(e=>{const P=locate(e);if(!P)return'';return`<circle class="${within(e,1)?'recent':''}" cx="${P.x.toFixed(2)}" cy="${P.y.toFixed(2)}" r="${(P.city?r*1.25:r).toFixed(2)}" fill="${tc(e.type)}" data-id="${esc(e.id)}"><title>${esc(title(e))}</title></circle>`}).join('');
+  renderHubs()}
 function render(){
-  const list=filtered();
-  // indicadores
+  list=filtered();
   const k7=all.filter(e=>within(e,7)),prev=all.filter(e=>within(e,14)&&!within(e,7)).length;
-  count('k24',all.filter(e=>within(e,1)).length);count('k7',k7.length);
-  count('krw',k7.filter(e=>e.type==='ransomware').length);
-  count('kc',new Set(k7.flatMap(e=>e.countries).filter(c=>c!=='EU')).size);
-  if(prev){const d=Math.round(100*(k7.length-prev)/prev);$('kd').textContent=(d>0?'+':'')+d+'% vs semana anterior';$('kd').style.color=d>0?'var(--hot)':'var(--em)'}else $('kd').textContent='';
-  // 24 horas
+  count('k24',all.filter(e=>within(e,1)).length);count('k7',k7.length);count('krw',k7.filter(e=>e.type==='ransomware').length);
+  count('kc',new Set(k7.flatMap(e=>e.countries).filter(c=>c!=='EU'&&c!=='WW')).size);
+  if(prev){const d=Math.round(100*(k7.length-prev)/prev);$('kd').textContent=t('vs',{d:(d>0?'+':'')+d});$('kd').style.color=d>0?'var(--hot)':'var(--em)'}else $('kd').textContent='';
   const hrs=Array(24).fill(0),now=Date.now();all.forEach(e=>{const h=Math.floor((now-new Date(e.date))/36e5);if(h>=0&&h<24)hrs[23-h]++});
-  const hm=Math.max(1,...hrs);$('hours').innerHTML=hrs.map(n=>`<i class="${n?'':'z'}" style="height:${n?Math.max(6,100*n/hm):3}%" title="${n} caso${n===1?'':'s'}"></i>`).join('');
-  $('peak').textContent=hrs.some(Boolean)?`máx. ${hm} por hora`:'sem casos';
-  // tipos
-  const tc={};all.filter(e=>within(e,period)).forEach(e=>tc[e.type]=(tc[e.type]||0)+1);
-  $('types').innerHTML=Object.entries(T).map(([k,[l,c]])=>`<button class="type" data-t="${k}" aria-pressed="${fType.has(k)}"><i style="background:${c};color:${c}"></i><span>${l}</span><b class="num">${tc[k]||0}</b></button>`).join('');
-  $('clear').hidden=!fType.size;
+  const hm=Math.max(1,...hrs);$('hours').innerHTML=hrs.map(n=>`<i class="${n?'':'z'}" style="height:${n?Math.max(6,100*n/hm):3}%" title="${plural(n)}"></i>`).join('');
+  $('peak').textContent=hrs.some(Boolean)?t('peak',{n:hm}):t('nocases');
+  const tcount={};all.filter(e=>within(e,period)).forEach(e=>tcount[e.type]=(tcount[e.type]||0)+1);
+  $('types').innerHTML=Object.keys(COL).map(k=>`<button class="type" data-t="${k}" aria-pressed="${fType.has(k)}" style="color:${fType.has(k)?COL[k]:'inherit'}"><i style="background:${COL[k]};color:${COL[k]}"></i><span style="color:var(--ink)">${esc(tl(k))}</span><b class="num">${tcount[k]||0}</b></button>`).join('')+(fType.size?`<button class="type clear" id="clear">${t('showAll')}</button>`:'');
   document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===period));
-  // mapa
+  // países: mais vermelhos quanto mais ataques (as falhas aparecem só como pontos ciano)
   const base=all.filter(e=>within(e,period)&&(!fType.size||fType.has(e.type)));
   const cnt={};base.filter(e=>e.type!=='falha').forEach(e=>e.countries.forEach(c=>cnt[c]=(cnt[c]||0)+1));
-  const max=Math.max(1,...Object.entries(cnt).filter(([c])=>c!=='EU').map(x=>x[1]));
-  for(const p of $('gcty').children){const c=p.dataset.c,n=cnt[c]||0;p.classList.toggle('sel',fCountry===c);p.firstChild.textContent=`${name(c)}: ${n} caso${n===1?'':'s'}`}
-  for(const p of $('gland').children){const c=p.dataset.c;if(!c)continue;const n=cnt[c]||0;
-    p.style.fill=n?`rgba(255,46,99,${(.2+.6*n/max).toFixed(2)})`:''}
-  $('gdots').innerHTML=list.slice(0,600).map(e=>{const L=locate(e),[,c]=T[e.type]||T.incidente;return`<circle class="${within(e,1)?'recent':''}" cx="${L.x.toFixed(1)}" cy="${L.y.toFixed(1)}" r="${L.city?6:4.5}" fill="${c}" data-id="${esc(e.id)}"><title>${esc(e.title)}</title></circle>`}).join('');
-  renderHubs();
+  const max=Math.max(1,...Object.entries(cnt).filter(([c])=>W.cen[c]).map(x=>x[1]));
+  for(const p of $('gland').children){const c=p.dataset.c,n=cnt[c]||0;p.classList.toggle('sel',fCountry===c);
+    p.style.fill=n?`rgba(255,46,99,${(.18+.62*Math.sqrt(n/max)).toFixed(2)})`:'';p.firstChild.textContent=`${name(c)}: ${plural(n)}`}
+  drawDots();
   $('unsel').hidden=!fCountry;$('unsel').textContent=fCountry?`${name(fCountry)} ✕`:'';
-  $('mapNote').textContent=(cnt.EU?`Mais ${cnt.EU} casos dizem respeito à Europa em geral. `:'')+'Clique num ponto para ver a ficha, num losango para ver um centro de internet, ou num país para filtrar.';
-  // lista
-  $('count').textContent=`${list.length} casos`;
-  $('feed').innerHTML=list.length?list.slice(0,250).map(e=>{const[l,c]=T[e.type]||T.incidente;
-    return`<li class="ev${newIds.has(e.id)?' new':''}" data-id="${esc(e.id)}" tabindex="0">${icon(e.type,c)}<div><h3>${esc(e.title)}</h3>
-    <div class="meta"><span class="pill" style="color:${c}">${l}</span><span>${esc(e.countries.map(name).join(', '))}</span><time datetime="${esc(e.date)}">${ago(e.date)}</time>${e.confirmed?'':'<span>não confirmado</span>'}</div></div></li>`}).join('')
-    :`<li class="empty">${all.length?'Nenhum caso com estes filtros.':'A recolher os primeiros dados das fontes…'}</li>`;
+  const nomap=list.filter(e=>!locate(e)).length;$('mapNote').textContent=(nomap?t('noteGlobal',{n:nomap}):'')+t('note');
+  $('count').textContent=plural(list.length);
+  $('feed').innerHTML=list.length?list.slice(0,250).map(e=>{const c=tc(e.type);
+    return`<li class="ev${newIds.has(e.id)?' new':''}" data-id="${esc(e.id)}" tabindex="0">${icon(e.type,c)}<div><h3>${esc(title(e))}</h3>
+    <div class="meta"><span class="pill" style="color:${c}">${esc(tl(e.type))}</span><span>${esc(e.countries.map(name).join(', '))}</span><time datetime="${esc(e.date)}">${ago(e.date)}</time>${e.confirmed?'':`<span>${t('unconfirmed')}</span>`}</div></div></li>`}).join('')
+    :`<li class="empty">${all.length?t('noMatch'):t('collecting')}</li>`;
   newIds.clear();
-  // faixa de notícias
-  const tk=all.slice(0,20).map(e=>{const[,c]=T[e.type]||T.incidente;return`<span><i style="background:${c}"></i>${esc(e.title)} <span style="color:var(--mute)">· ${esc(e.countries.map(name).join(', '))}</span></span>`}).join('');
+  const tk=all.slice(0,24).map(e=>`<span><i style="background:${tc(e.type)}"></i>${esc(title(e))} <span style="color:var(--mute)">· ${esc(e.countries.map(name).join(', '))}</span></span>`).join('');
   $('track').innerHTML=tk+tk;
-  // tendência 14 dias
   const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-13+i);return d});
-  const by=days.map(d=>{const a=d.getTime(),b=a+864e5,o={};all.forEach(e=>{const t=new Date(e.date).getTime();if(t>=a&&t<b&&(!fType.size||fType.has(e.type)))o[e.type]=(o[e.type]||0)+1});return o});
+  const by=days.map(d=>{const a=d.getTime(),b=a+864e5,o={};all.forEach(e=>{const x=new Date(e.date).getTime();if(x>=a&&x<b&&(!fType.size||fType.has(e.type)))o[e.type]=(o[e.type]||0)+1});return o});
   const tmax=Math.max(1,...by.map(o=>Object.values(o).reduce((x,y)=>x+y,0)));
   $('trend').innerHTML=by.map(o=>{const tot=Object.values(o).reduce((x,y)=>x+y,0);
-    return`<div class="col" title="${tot} casos">${Object.entries(o).map(([k,n])=>`<i style="height:${100*n/tmax}%;background:${(T[k]||T.incidente)[1]}"></i>`).join('')}${tot?`<b style="bottom:calc(${100*tot/tmax}% + 3px)">${tot}</b>`:''}</div>`}).join('');
+    return`<div class="col" title="${plural(tot)}">${Object.entries(o).map(([k,n])=>`<i style="height:${100*n/tmax}%;background:${tc(k)}"></i>`).join('')}${tot?`<b style="bottom:calc(${100*tot/tmax}% + 3px)">${tot}</b>`:''}</div>`}).join('');
   $('days').innerHTML=days.map((d,i)=>`<span>${i%2?'':d.getDate()+'/'+(d.getMonth()+1)}</span>`).join('');
-  // rankings
   const bc={};list.forEach(e=>e.countries.forEach(c=>bc[c]=(bc[c]||0)+1));
   $('byCountry').innerHTML=rank(Object.entries(bc).map(([c,n])=>[name(c),n]),'var(--hot)');
   const ba={};list.filter(e=>e.type==='ransomware'&&e.actor).forEach(e=>ba[e.actor]=(ba[e.actor]||0)+1);
   $('byActor').innerHTML=rank(Object.entries(ba),'#ff9f1c');
 }
 
-// grandes centros de internet (pontos de troca de tráfego, centros de dados, cabos submarinos)
+/* ---------- Grandes centros de internet ---------- */
 const HUBS=[
- ['Frankfurt','DE',8.68,50.11,'DE-CIX Frankfurt','Um dos maiores pontos de troca de tráfego do mundo e grande polo de centros de dados.'],
- ['Amesterdão','NL',4.9,52.37,'AMS-IX e NL-ix','Um dos principais nós de dados da Europa, com centenas de redes ligadas.'],
- ['Londres','GB',-0.13,51.5,'LINX','O maior mercado de centros de dados da Europa e ponto de troca de tráfego de referência.'],
- ['Paris','FR',2.35,48.86,'France-IX','Grande polo de centros de dados e de troca de tráfego em França.'],
- ['Dublin','IE',-6.26,53.35,'Centros de dados das grandes nuvens','Sede europeia de várias grandes tecnológicas, com enorme concentração de centros de dados.'],
- ['Marselha','FR',5.37,43.3,'Cabos submarinos','Ponto de chegada de muitos cabos submarinos que ligam a Europa ao Mediterrâneo, África e Ásia.'],
- ['Estocolmo','SE',18.07,59.33,'Netnod','Principal ponto de troca de tráfego dos países nórdicos.'],
- ['Helsínquia','FI',24.94,60.17,'Cabo C-Lion1 e centros de dados','Ligação submarina direta à Alemanha pelo Báltico e polo de centros de dados nórdico.'],
- ['Milão','IT',9.19,45.46,'MIX','Principal ponto de troca de tráfego de Itália.'],
- ['Zurique','CH',8.54,47.38,'SwissIX','Polo suíço de centros de dados e troca de tráfego.'],
- ['Viena','AT',16.37,48.21,'VIX','Ponte entre a Europa Ocidental e a de Leste.'],
- ['Praga','CZ',14.42,50.08,'NIX.CZ','Principal ponto de troca de tráfego da Chéquia.'],
- ['Varsóvia','PL',21,52.23,'Polo da Europa Central','Grande polo de centros de dados e de redes da Europa Central e de Leste.'],
- ['Madrid','ES',-3.7,40.42,'ESPANIX','Principal ponto de troca de tráfego da Península Ibérica.'],
- ['Lisboa','PT',-9.14,38.72,'GigaPIX','Ponto de troca de tráfego português.'],
- ['Sines','PT',-8.87,37.96,'Cabos submarinos','Chegada de cabos submarinos como o EllaLink, que liga a Europa ao Brasil, e polo de centros de dados em crescimento.']];
+ ['Frankfurt','DE',8.68,50.11,'DE-CIX Frankfurt','ix'],['Amsterdam','NL',4.9,52.37,'AMS-IX · NL-ix','ix'],['London','GB',-0.13,51.5,'LINX','ix'],['Paris','FR',2.35,48.86,'France-IX','ix'],
+ ['Dublin','IE',-6.26,53.35,'Hyperscale cloud campuses','dc'],['Marseille','FR',5.37,43.3,'2Africa · PEACE · AAE-1','cable'],['Stockholm','SE',18.07,59.33,'Netnod','ix'],['Helsinki','FI',24.94,60.17,'C-Lion1','cable'],
+ ['Milan','IT',9.19,45.46,'MIX','ix'],['Zurich','CH',8.54,47.38,'SwissIX','ix'],['Vienna','AT',16.37,48.21,'VIX','ix'],['Warsaw','PL',21,52.23,'Data centre hub','dc'],
+ ['Madrid','ES',-3.7,40.42,'ESPANIX','ix'],['Lisbon','PT',-9.14,38.72,'GigaPIX','ix'],['Sines','PT',-8.87,37.96,'EllaLink · 2Africa','cable'],
+ ['Ashburn','US',-77.49,39.04,'Data Center Alley','dc'],['New York','US',-74,40.71,'NYIIX · transatlantic cables','ix'],['San Jose','US',-121.89,37.34,'Silicon Valley data centres','dc'],
+ ['Dallas','US',-96.8,32.78,'Data centre hub','dc'],['Chicago','US',-87.63,41.88,'Equinix · CyrusOne campuses','dc'],['Miami','US',-80.19,25.76,'NAP of the Americas','ix'],
+ ['São Paulo','BR',-46.63,-23.55,'IX.br','ix'],['Fortaleza','BR',-38.54,-3.72,'EllaLink · Monet · SACS','cable'],['Johannesburg','ZA',28.05,-26.2,'NAPAfrica','ix'],
+ ['Dubai','AE',55.3,25.27,'UAE-IX','ix'],['Mumbai','IN',72.88,19.08,'Submarine cable hub','cable'],['Singapore','SG',103.82,1.35,'SGIX · cable hub','cable'],
+ ['Hong Kong','HK',114.17,22.32,'HKIX','ix'],['Tokyo','JP',139.69,35.69,'JPNAP · JPIX','ix'],['Sydney','AU',151.21,-33.87,'IX Australia','ix']];
 let showHubs=true;try{showHubs=localStorage.getItem('obs-hubs')!=='0'}catch{}
 function hubDown(h){return all.filter(e=>e.type==='falha'&&within(e,1)&&((e.geo&&e.geo[2]===h[0])||(!e.geo&&e.countries.includes(h[1]))))}
 function renderHubs(){
   $('ghubs').classList.toggle('off',!showHubs);$('hubBtn').classList.toggle('on',showHubs);$('hubBtn').setAttribute('aria-pressed',showHubs);
-  $('ghubs').innerHTML=HUBS.map((h,i)=>{const[x,y]=proj(h[2],h[3]),d=hubDown(h).length,k=8;
-    return`<path data-hub="${i}" class="${d?'down':''}" d="M${x.toFixed(1)} ${(y-k).toFixed(1)}l${k} ${k}l${-k} ${k}l${-k} ${-k}z"><title>${esc(h[0])} · ${esc(h[4])}</title></path>`}).join('');
+  const k=Math.max(1.2,5.5*upx());
+  $('ghubs').innerHTML=HUBS.map((h,i)=>{const[x,y]=proj(h[2],h[3]),d=hubDown(h).length;
+    return`<path data-hub="${i}" class="${d?'down':''}" d="M${x.toFixed(2)} ${(y-k).toFixed(2)}l${k} ${k}l${-k} ${k}l${-k} ${-k}z"><title>${esc(city(h[0]))} · ${esc(h[4])}</title></path>`}).join('')}
+function renderHubList(){
   $('hubs').innerHTML=HUBS.map((h,i)=>{const d=hubDown(h).length;
-    return`<button class="glass hub" data-hub="${i}">${icon('hub',d?'#22d3ee':'#00d48a')}<b>${esc(h[0])}</b><span>${esc(h[4])}</span><em style="color:${d?'#22d3ee':'var(--em)'}">${d?`${d} falha${d===1?'':'s'} nas últimas 24 h`:'Sem falhas reportadas nas últimas 24 h'}</em></button>`}).join('')}
+    return`<button class="glass hub" data-hub="${i}">${icon('hub',d?'#22d3ee':'#00d48a')}<b>${esc(city(h[0]))} <span style="font:500 12.5px Inter">· ${esc(name(h[1]))}</span></b><span>${esc(h[4])}</span><em style="color:${d?'#22d3ee':'var(--em)'}">${d?t('hubDown',{n:d}):t('hubOk')}</em></button>`}).join('')}
 function openHub(i){const h=HUBS[i];if(!h)return;lastFocus=document.activeElement;const ev=hubDown(h);
   $('dh').style.background='linear-gradient(160deg,#00d48a33,transparent 70%)';
-  $('dh').innerHTML=`<button class="dx" data-close aria-label="Fechar">✕</button>${icon('hub','#00d48a')}<h2 id="dTitle">${esc(h[0])}</h2><div class="meta" style="margin-top:8px"><span class="pill" style="color:var(--em)">${esc(h[4])}</span><span>${esc(name(h[1]))}</span></div>`;
-  $('db').innerHTML=`<p style="margin:0">${esc(h[5])}</p>
-   <div class="${ev.length?'warn':'bula'}">${ev.length?`<b>${ev.length} falha${ev.length===1?'':'s'} nas últimas 24 horas</b>`:'<b>Sem falhas reportadas nas últimas 24 horas</b>'}</div>
-   ${ev.map(e=>`<button class="hub glass" data-id="${esc(e.id)}" style="grid-template-columns:1fr"><b style="font:600 14px Inter">${esc(e.title)}</b><span>${ago(e.date)} · ${esc(e.source)}</span></button>`).join('')}`;
+  $('dh').innerHTML=`<button class="dx" data-close aria-label="${t('close')}">✕</button>${icon('hub','#00d48a')}<h2 id="dTitle">${esc(city(h[0]))}</h2><div class="meta" style="margin-top:8px"><span class="pill" style="color:var(--em)">${esc(h[4])}</span><span>${esc(name(h[1]))}</span></div>`;
+  $('db').innerHTML=`<p style="margin:0">${esc(t(h[5]))}</p>
+   <div class="${ev.length?'warn':'bula'}"><b>${ev.length?t('hubDown',{n:ev.length}):t('hubOk')}</b></div>
+   ${ev.map(e=>`<button class="hub glass" data-id="${esc(e.id)}" style="grid-template-columns:1fr"><b style="font:600 14px Inter">${esc(title(e))}</b><span>${ago(e.date)} · ${esc(e.source)}</span></button>`).join('')}`;
   document.body.classList.add('open');setTimeout(()=>$('drawer').querySelector('.dx').focus(),50)}
 $('hubBtn').addEventListener('click',()=>{showHubs=!showHubs;try{localStorage.setItem('obs-hubs',showHubs?'1':'0')}catch{};renderHubs()});
 $('hubs').addEventListener('click',e=>{const b=e.target.closest('[data-hub]');if(b)openHub(+b.dataset.hub)});
 
-// ficha lateral
+/* ---------- Ficha lateral ---------- */
 let lastFocus=null;
 function close(){if(!document.body.classList.contains('open'))return;document.body.classList.remove('open');lastFocus?.focus?.()}
-function open(id){const e=all.find(x=>x.id===id);if(!e)return;const[l,c]=T[e.type]||T.incidente,L=locate(e);lastFocus=document.activeElement;
+function open(id){const e=all.find(x=>x.id===id);if(!e)return;const c=tc(e.type),P=locate(e);lastFocus=document.activeElement;
   $('dh').style.background=`linear-gradient(160deg,${c}33,transparent 70%)`;
-  $('dh').innerHTML=`<button class="dx" data-close aria-label="Fechar">✕</button>${icon(e.type,c)}<h2 id="dTitle">${esc(e.title)}</h2>
-    <div class="meta" style="margin-top:8px"><span class="pill" style="color:${c}">${l}</span><span>${esc(L.name)}</span><time>${esc(new Date(e.date).toLocaleString('pt-PT'))}</time></div>`;
-  const f=[['Fonte',e.source],['País',e.countries.map(name).join(', ')],e.sector&&['Setor',e.sector],e.actor&&['Autor',e.actor],e.ioc&&['Indicador',e.ioc]].filter(Boolean);
-  $('db').innerHTML=`<p style="margin:0">${esc(e.summary)||'Sem descrição na fonte.'}</p>
+  $('dh').innerHTML=`<button class="dx" data-close aria-label="${t('close')}">✕</button>${icon(e.type,c)}<h2 id="dTitle">${esc(title(e))}</h2>
+    <div class="meta" style="margin-top:8px"><span class="pill" style="color:${c}">${esc(tl(e.type))}</span><span>${esc(placeName(P)||e.countries.map(name).join(', '))}</span><time>${esc(new Date(e.date).toLocaleString(S[L].loc))}</time></div>`;
+  const f=[[t('fSource'),e.source],[t('fCountry'),e.countries.map(name).join(', ')],e.sector&&[t('fSector'),sector(e.sector)],e.actor&&[t('fActor'),e.actor],e.ioc&&[t('fIoc'),e.ioc]].filter(Boolean);
+  const sm=summary(e);
+  $('db').innerHTML=`<p style="margin:0">${esc(sm)||t('noDesc')}</p>${sm&&isOrig(e)&&sm===e.summary&&t('orig')?`<p class="orig" style="margin:-8px 0 0">${t('orig')}</p>`:''}
     <div class="facts">${f.map(([k,v])=>`<div><span>${k}</span>${esc(v)}</div>`).join('')}</div>
-    ${e.confirmed?'':'<div class="warn">Reivindicação publicada por um grupo criminoso. Não foi confirmada pela organização visada.</div>'}
-    <div class="bula"><b>Como se proteger</b><ul>${(ADVICE[e.type]||ADVICE.incidente).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn on" href="${esc(e.link)}" target="_blank" rel="noopener">Ver na fonte</a><button class="btn" data-close>Fechar</button></div>`;
+    ${e.confirmed?'':`<div class="warn">${t('claim')}</div>`}
+    <div class="bula"><b>${t('protect')}</b><ul>${(S[L].ADV[e.type]||S[L].ADV.incidente).map(a=>`<li>${esc(a)}</li>`).join('')}</ul></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn on" href="${esc(e.link)}" target="_blank" rel="noopener">${t('viewSrc')}</a><button class="btn" data-close>${t('close')}</button></div>`;
   document.body.classList.add('open');setTimeout(()=>$('drawer').querySelector('.dx').focus(),50)}
 
-// eventos de interface
-$('types').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const t=b.dataset.t;fType.has(t)?fType.delete(t):fType.add(t);remember();render()});
-$('clear').addEventListener('click',()=>{fType.clear();remember();render()});
+/* ---------- Interface ---------- */
+$('types').addEventListener('click',e=>{if(e.target.closest('#clear')){fType.clear();remember();return render()}const b=e.target.closest('[data-t]');if(!b)return;const x=b.dataset.t;fType.has(x)?fType.delete(x):fType.add(x);remember();render()});
 $('period').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;period=+b.dataset.d;remember();render()});
+$('region').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;userMoved=false;try{localStorage.setItem('obs-regiao',region)}catch{};paintRegion();zoomTo(homeView())});
+function paintRegion(){$('region').innerHTML=Object.keys(REG).map(r=>`<button data-r="${r}" aria-pressed="${r===region}">${esc(t(r))}</button>`).join('')}
 $('q').addEventListener('input',render);
 $('unsel').addEventListener('click',()=>{fCountry=null;render()});
-$('map').addEventListener('click',e=>{const hb=e.target.closest('[data-hub]');if(hb)return openHub(+hb.dataset.hub);const d=e.target.closest('[data-id]');if(d)return open(d.dataset.id);const b=e.target.closest('[data-c]');if(!b)return;fCountry=fCountry===b.dataset.c?null:b.dataset.c;render()});
+map.addEventListener('click',e=>{if(dragged){dragged=false;return}const hb=e.target.closest('[data-hub]');if(hb)return openHub(+hb.dataset.hub);const d=e.target.closest('[data-id]');if(d)return open(d.dataset.id);
+  const b=e.target.closest('[data-c]');if(!b)return;fCountry=fCountry===b.dataset.c?null:b.dataset.c;render()});
 $('feed').addEventListener('click',e=>{const li=e.target.closest('[data-id]');if(li)open(li.dataset.id)});
 $('feed').addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('[data-id]');if(li)open(li.dataset.id)}});
+$('toasts').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)open(b.dataset.id)});
 $('scrim').addEventListener('click',close);
 $('drawer').addEventListener('click',e=>{if(e.target.closest('[data-close]'))return close();const f=e.target.closest('[data-id]');if(f)open(f.dataset.id)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+let follow=true;try{follow=localStorage.getItem('obs-seguir')!=='0'}catch{}
+function paintFollow(){$('follow').classList.toggle('on',follow);$('follow').setAttribute('aria-pressed',follow)}
+$('follow').addEventListener('click',()=>{follow=!follow;try{localStorage.setItem('obs-seguir',follow?'1':'0')}catch{};paintFollow()});
 
-// som (Web Audio, só depois de um clique)
+/* ---------- Som ---------- */
 let actx=null,soundOn=false;
 try{soundOn=localStorage.getItem('obs-som')==='1'}catch{}
-function setSnd(){$('sndTxt').textContent=soundOn?'Som ligado':'Som';$('snd').setAttribute('aria-pressed',soundOn);$('snd').classList.toggle('on',soundOn);$('sndw').style.opacity=soundOn?1:.25}
+function setSnd(){$('sndTxt').textContent=soundOn?t('soundOn'):t('sound');$('snd').setAttribute('aria-pressed',soundOn);$('snd').setAttribute('aria-label',t('soundAria'));$('snd').classList.toggle('on',soundOn);$('sndw').style.opacity=soundOn?1:.25}
 function ensureAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch{}}
 function beep(type){if(!soundOn||!actx||actx.state!=='running')return;
   const notes=type==='ransomware'?[[880,0],[587,.16],[880,.32],[587,.48]]:type==='ia'?[[660,0],[990,.12],[1320,.24]]:type==='falha'?[[523,0],[392,.18],[262,.36]]:[[1046,0],[784,.14]];
   const t0=actx.currentTime,g=actx.createGain();g.connect(actx.destination);g.gain.setValueAtTime(.0001,t0);
-  notes.forEach(([f,t])=>{const o=actx.createOscillator();o.type=type==='ransomware'?'square':'sine';o.frequency.value=f;o.connect(g);
-    g.gain.setValueAtTime(.0001,t0+t);g.gain.exponentialRampToValueAtTime(type==='ransomware'?.08:.18,t0+t+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+t+.14);
-    o.start(t0+t);o.stop(t0+t+.15)})}
-setSnd();
+  notes.forEach(([f,x])=>{const o=actx.createOscillator();o.type=type==='ransomware'?'square':'sine';o.frequency.value=f;o.connect(g);
+    g.gain.setValueAtTime(.0001,t0+x);g.gain.exponentialRampToValueAtTime(type==='ransomware'?.08:.18,t0+x+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+x+.14);
+    o.start(t0+x);o.stop(t0+x+.15)})}
 $('snd').addEventListener('click',()=>{soundOn=!soundOn;try{localStorage.setItem('obs-som',soundOn?'1':'0')}catch{};setSnd();if(soundOn){ensureAudio();setTimeout(()=>beep('alerta'),80)}});
 document.addEventListener('pointerdown',()=>{if(soundOn)ensureAudio()},{once:true});
 
-// alerta visual no local
+/* ---------- Alerta identificado no local: aproximação, pulso, etiqueta, aviso e som ---------- */
 const NS='http://www.w3.org/2000/svg';
-const svgEl=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n};
-const queue=[];let busy=false,unseen=0;const baseTitle=document.title;
+const svgEl=(n,a)=>{const x=document.createElementNS(NS,n);for(const k in a)x.setAttribute(k,a[k]);return x};
+const queue=[];let busy=false,unseen=0,backTimer=0;
 function alertFor(e,test){queue.push([e,test]);if(!busy)nextAlert()}
-function nextAlert(){const it=queue.shift();if(!it){busy=false;return}busy=true;const[e,test]=it;
-  const[l,c]=T[e.type]||T.incidente,L=locate(e),g=svgEl('g',{});
-  g.append(svgEl('circle',{cx:L.x,cy:L.y,r:34,fill:c,opacity:.55,filter:'url(#glow2)'}));
-  for(let i=0;i<3;i++){const ring=svgEl('circle',{cx:L.x,cy:L.y,r:6,fill:'none',stroke:c,'stroke-width':3});
-    ring.innerHTML=`<animate attributeName="r" from="6" to="110" dur="2s" begin="${i*.45}s" repeatCount="2" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="2s" begin="${i*.45}s" repeatCount="2" fill="freeze"/>`;g.append(ring)}
-  g.append(svgEl('circle',{cx:L.x,cy:L.y,r:9,fill:c,stroke:'#fff','stroke-width':2.5}));
-  const right=L.x>760,lbl=svgEl('g',{class:'lbl'}),rc=svgEl('rect',{rx:10}),tx=svgEl('text',{});tx.textContent=L.name;lbl.append(rc,tx);g.append(lbl);
-  $('gfx').append(g);
-  try{const b=tx.getBBox(),w=b.width+24,h=36,x=right?L.x-22-w:L.x+22,y=L.y-h/2-26;
-    rc.setAttribute('x',x);rc.setAttribute('y',y);rc.setAttribute('width',w);rc.setAttribute('height',h);tx.setAttribute('x',x+12);tx.setAttribute('y',y+25)}catch{}
-  setTimeout(()=>g.remove(),4400);
-  $('mapwrap').classList.remove('flash');void $('mapwrap').offsetWidth;$('mapwrap').classList.add('flash');
-  const t=document.createElement('div');t.className='toast glass';t.style.borderInlineStartColor=c;
-  const b=document.createElement('b');b.textContent=(test?'Teste · ':'')+l+' · '+L.name;const s=document.createElement('span');s.textContent=e.title;t.append(b,s);
-  $('toasts').prepend(t);while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>t.remove(),7000);
-  beep(e.type);
-  if(document.hidden&&!test){unseen++;document.title=`(${unseen}) ${baseTitle}`}
-  setTimeout(nextAlert,1500)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){unseen=0;document.title=baseTitle}});
-$('test').addEventListener('click',()=>{ensureAudio();const pool=filtered().length?filtered():all;if(pool.length)alertFor(pool[Math.floor(Math.random()*pool.length)],true)});
+function nextAlert(){const it=queue.shift();
+  if(!it){busy=false;backTimer=setTimeout(()=>{if(follow&&!userMoved)zoomTo(homeView(),1100)},1200);return}
+  busy=true;clearTimeout(backTimer);const[e,test]=it,c=tc(e.type),P=locate(e);
+  const card=()=>{const tst=document.createElement('button');tst.className='toast glass';tst.dataset.id=e.id;tst.style.borderInlineStartColor=c;
+    tst.innerHTML=`<b>${test?esc(t('testTag'))+' · ':''}${esc(tl(e.type))} · ${esc(placeName(P)||e.countries.map(name).join(', '))}</b><span>${esc(title(e))}</span><small>${ago(e.date)} · ${esc(e.source)}</small>`;
+    $('toasts').prepend(tst);while($('toasts').children.length>3)$('toasts').lastChild.remove();setTimeout(()=>tst.remove(),9000);
+    beep(e.type);$('mapwrap').classList.remove('flash');void $('mapwrap').offsetWidth;$('mapwrap').classList.add('flash');
+    if(document.hidden&&!test){unseen++;document.title=`(${unseen}) ${t('title')}`}};
+  if(!P){card();return setTimeout(nextAlert,1600)}
+  // 1) aproxima-se do local
+  const go=follow&&!userMoved&&!reduce;let tv=view;
+  if(go){const w=Math.min(view.w,B.w/4.2),h=w/aspect();tv=shape(P.x-w/2,P.y-h/2,w,h);zoomTo(tv,1000)}
+  setTimeout(()=>{ // 2) identifica: pulso + etiqueta com tipo, local e título
+    const g=svgEl('g',{}),uu=upx();
+    g.append(svgEl('circle',{cx:P.x,cy:P.y,r:22*uu,fill:c,opacity:.5,filter:'url(#glow2)'}));
+    for(let i=0;i<3;i++){const ring=svgEl('circle',{cx:P.x,cy:P.y,r:4*uu,fill:'none',stroke:c,'stroke-width':2.5*uu});
+      ring.innerHTML=`<animate attributeName="r" from="${4*uu}" to="${70*uu}" dur="2s" begin="${i*.45}s" repeatCount="2" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="2s" begin="${i*.45}s" repeatCount="2" fill="freeze"/>`;g.append(ring)}
+    g.append(svgEl('circle',{cx:P.x,cy:P.y,r:6*uu,fill:c,stroke:'#fff','stroke-width':2*uu}));
+    const lbl=svgEl('g',{class:'lbl'}),rc=svgEl('rect',{rx:9*uu,stroke:c}),t1=svgEl('text',{'font-size':15*uu}),t2=svgEl('text',{class:'s','font-size':12*uu});
+    t1.textContent=`${tl(e.type)} · ${placeName(P)}`;const tt=title(e);t2.textContent=tt.length>58?tt.slice(0,56)+'…':tt;lbl.append(rc,t1,t2);g.append(lbl);$('gfx').append(g);
+    try{const w=Math.max(t1.getBBox().width,t2.getBBox().width)+24*uu,h=46*uu,right=P.x+18*uu+w>view.x+view.w-8*uu,x=Math.max(view.x+8*uu,right?P.x-18*uu-w:P.x+18*uu);
+      const y=Math.min(Math.max(P.y-h/2,view.y+8*uu),view.y+view.h-h-8*uu);
+      rc.setAttribute('x',x);rc.setAttribute('y',y);rc.setAttribute('width',w);rc.setAttribute('height',h);
+      t1.setAttribute('x',x+12*uu);t1.setAttribute('y',y+20*uu);t2.setAttribute('x',x+12*uu);t2.setAttribute('y',y+37*uu)}catch{}
+    setTimeout(()=>g.remove(),go?4200:4600);card();
+    setTimeout(nextAlert,go?4400:1800)},go?1050:0)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){unseen=0;document.title=t('title')}});
+$('test').addEventListener('click',()=>{ensureAudio();const pool=(filtered().length?filtered():all).filter(e=>locate(e));if(pool.length)alertFor(pool[Math.floor(Math.random()*pool.length)],true)});
 
-// fontes, estado e relógio
-function sources(){const S=Object.entries(state);
-  $('src').innerHTML=S.map(([k,v])=>`<li class="glass"><b><i style="background:${v.ok?'var(--em)':'var(--hot)'};box-shadow:0 0 8px ${v.ok?'var(--em)':'var(--hot)'}"></i>${esc(k)}</b><span class="note">${v.ok?'A funcionar':'Erro: '+esc(v.erro)} · ${ago(v.at)}</span></li>`).join('')||'<li class="glass">A ligar…</li>';
-  const ok=S.some(([,v])=>v.ok);$('live').classList.toggle('off',!ok);
-  const last=S.map(([,v])=>v.at).sort().pop();$('liveTxt').textContent=ok?`${STATIC?'Atualizado':'Em direto'} · ${last?ago(last):''}`:'Sem ligação'}
-function tickClock(){$('clock').textContent=new Date().toLocaleString('pt-PT',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
-tickClock();setInterval(tickClock,1000);
+/* ---------- Fontes, estado, relógio e língua ---------- */
+function sources(){const E=Object.entries(state);
+  $('src').innerHTML=E.map(([k,v])=>`<li class="glass"><b><i style="background:${v.ok?'var(--em)':'var(--hot)'};box-shadow:0 0 8px ${v.ok?'var(--em)':'var(--hot)'}"></i>${esc(k)}</b><span class="note">${v.ok?t('working'):t('error')+': '+esc(v.erro)} · ${ago(v.at)}</span></li>`).join('')||`<li class="glass">${t('connecting')}</li>`;
+  const ok=E.some(([,v])=>v.ok);$('live').classList.toggle('off',!ok);
+  const last=E.map(([,v])=>v.at).sort().pop();$('liveTxt').textContent=ok?`${STATIC?t('updated'):t('live')} · ${last?ago(last):''}`:(E.length?t('offline'):t('connecting'))}
+function tickClock(){$('clock').textContent=new Date().toLocaleString(S[L].loc,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+function applyLang(){DN=null;document.documentElement.lang=S[L].html;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(n=>{if(n.closest('#types'))return;n.textContent=t(n.dataset.t)});
+  document.querySelectorAll('[data-ta]').forEach(n=>{n.setAttribute('aria-label',t(n.dataset.ta));n.title=t(n.dataset.ta)});
+  document.querySelectorAll('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===L));
+  $('q').placeholder=t('search');$('q').setAttribute('aria-label',t('searchAria'));$('victim').setAttribute('aria-label',t('victimAria'));
+  map.setAttribute('aria-label',t('mapAria'));$('region').setAttribute('aria-label',t('regionAria'));$('period').setAttribute('aria-label',t('periodAria'));
+  $('steps').innerHTML=S[L].steps.map((s,i)=>`<li><b>${i+1}</b><span>${esc(s)}</span></li>`).join('');
+  $('orgs').innerHTML=S[L].orgs.map(([n,d,u,l])=>`<div class="glass org"><b>${esc(n)}</b><span>${esc(d)}</span>${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`:`<strong>${esc(l)}</strong>`}</div>`).join('');
+  paintRegion();paintFollow();setSnd();tickClock();render();renderHubList();sources()}
+$('lang').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b||b.dataset.l===L)return;L=b.dataset.l;try{localStorage.setItem('obs-lang',L)}catch{};
+  const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(null,'',u);applyLang()});
+setInterval(tickClock,1000);
 
-// Dois modos: servidor próprio (tempo real por SSE) ou site estático (GitHub Pages, verifica data/feed.json a cada minuto)
-let STATIC=false;
-function novos(n){if(!n.length)return;n.forEach(e=>newIds.add(e.id));all=all.concat(n).sort((a,b)=>b.date.localeCompare(a.date));render();
-  n.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).forEach(e=>alertFor(e,false))}
+/* ---------- Dados: servidor próprio (SSE) ou site estático (verifica data/feed.json a cada minuto) ---------- */
+function novos(n){if(!n.length)return;n.forEach(e=>newIds.add(e.id));all=all.concat(n).sort((a,b)=>b.date.localeCompare(a.date));render();renderHubList();
+  n.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).forEach(e=>alertFor(e,false))}
 async function feed(){const r=await fetch('data/feed.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function load(){
-  try{if(location.hostname.endsWith('github.io'))throw 0;const q=await fetch('api/eventos');if(!q.ok||!(q.headers.get('content-type')||'').includes('json'))throw 0;const r=await q.json();all=r.eventos;P=r.paises;state=r.estado}
-  catch{try{const r=await feed();STATIC=true;all=r.eventos;P=r.paises;state=r.estado}catch{$('liveTxt').textContent='Dados indisponíveis';return}}
-  render();sources()}
-function poll(){setInterval(async()=>{try{const r=await feed(),ids=new Set(all.map(e=>e.id));state=r.estado;P=r.paises;
-    novos(r.eventos.filter(e=>!ids.has(e.id)));sources()}catch{$('live').classList.add('off');$('liveTxt').textContent='A religar…'}},60000)}
+  try{if(location.hostname.endsWith('github.io'))throw 0;const q=await fetch('api/eventos');if(!q.ok||!(q.headers.get('content-type')||'').includes('json'))throw 0;const r=await q.json();all=r.eventos;state=r.estado}
+  catch{try{const r=await feed();STATIC=true;all=r.eventos;state=r.estado}catch{$('liveTxt').textContent=t('nodata');return}}
+  all.sort((a,b)=>b.date.localeCompare(a.date));render();renderHubList();sources()}
+function poll(){setInterval(async()=>{try{const r=await feed(),ids=new Set(all.map(e=>e.id));state=r.estado;novos(r.eventos.filter(e=>!ids.has(e.id)));sources()}
+  catch{$('live').classList.add('off');$('liveTxt').textContent=t('reconnect')}},60000)}
 function stream(){if(STATIC)return poll();const es=new EventSource('stream');
   es.addEventListener('novos',m=>novos(JSON.parse(m.data)));
   es.addEventListener('estado',m=>{state=JSON.parse(m.data);sources()});
-  es.onerror=()=>{$('live').classList.add('off');$('liveTxt').textContent='A religar…'}}
+  es.onerror=()=>{$('live').classList.add('off');$('liveTxt').textContent=t('reconnect')}}
+setView(homeView());applyLang();requestAnimationFrame(()=>{setView(homeView());drawDots()});
+addEventListener('resize',()=>{if(!userMoved)setView(homeView());drawDots()});
 load().then(stream);
-setInterval(()=>{sources();document.querySelectorAll('.ev time').forEach(t=>t.textContent=ago(t.getAttribute('datetime')))},30000);
+setInterval(()=>{sources();document.querySelectorAll('.ev time').forEach(x=>x.textContent=ago(x.getAttribute('datetime')))},30000);
 }
 </script>
 </body>
