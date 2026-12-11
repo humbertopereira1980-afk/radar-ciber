@@ -49,7 +49,7 @@ for name, _minutes, fn in server.SOURCES:
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, 'w', encoding='utf-8') as f:
-    json.dump({'gerado': now(), 'eventos': server.events, 'estado': server.status, 'paises': server.EU},
+    json.dump({'gerado': now(), 'eventos': server.events, 'estado': server.status},
               f, ensure_ascii=False, separators=(',', ':'))
 print(f'{len(server.events)} casos gravados em {OUT}')
 # Falha só se nenhuma fonte respondeu
